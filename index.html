@@ -4202,7 +4202,7 @@
   .m4-toast.aviso { border-left-color:#f59e0b; }
 </style>
 
-<link rel="stylesheet" href="assets/pro-theme.css?v=5.3">
+<link rel="stylesheet" href="assets/pro-theme.css?v=5.4">
 </head>
 
 <body>
@@ -9081,7 +9081,7 @@
               <h4 style="margin:4px 0 2px 0; font-size:15px; color:#fde047; font-weight:800;">
                 Qual Chave de Anel Serve em Qual Parafuso e Porca?
               </h4>
-              <span style="font-size:11px; color:#94a3b8;">Tamanho da chave de anel (mm) → Tamanho do parafuso e porca (Métrica - M)</span>
+              <span style="font-size:11px; color:#fbbf24;">⚠ Imagem de referência de oficina, não normativa: vários valores divergem de DIN/ISO (ex.: M8 = 13 mm, M10 = 16/17 mm). Para o aperto, use a tabela normativa do módulo.</span>
             </div>
             <button type="button" class="button" style="background:#0284c7; border-color:#38bdf8; font-size:11px; padding:6px 10px; white-space:nowrap;" onclick="abrirFotoOficina('chave_anel')">
               🔍 Ver Imagem HD
@@ -9914,7 +9914,7 @@
             <span>❹</span> Objeto de Referência / Escala
           </div>
           <p style="font-size:11.5px; color:#cbd5e1; margin:0;">
-            Se possível, posicione uma <b style="color:#fff;">moeda de R$ 1,00</b> ou <b style="color:#fff;">régua/paquímetro</b> ao lado para calibração visual precisa da IA.
+            Se possível, posicione uma <b style="color:#fff;">régua ou paquímetro</b> ao lado para registrar a escala na foto. O aplicativo <b style="color:#fff;">não calcula medidas pela imagem</b>: confira sempre com o paquímetro.
           </p>
         </div>
       </div>
@@ -10187,6 +10187,9 @@
                   <option value="SAE-2">SAE Grau 2 — Cabeça lisa sem traços</option>
                   <option value="SAE-5">SAE Grau 5 — 3 traços radiais (Equiv. 8.8)</option>
                   <option value="SAE-8">SAE Grau 8 — 6 traços radiais (Equiv. 10.9)</option>
+                  <option value="B7">ASTM A193 B7 — Estojo Cr-Mo (flanges)</option>
+                  <option value="B16">ASTM A193 B16 — Estojo Cr-Mo-V (alta temperatura)</option>
+                  <option value="B8">ASTM A193 B8 — Estojo inox (consultar manual)</option>
                 </optgroup>
               </select>
             </div>
@@ -10258,6 +10261,36 @@
 
     <!-- SUBPAINEL 2: FOTO & IDENTIFICADOR DE AÇO -->
     <div id="torque_sub_foto" class="torque-subpanel">
+      <div class="content-block" id="medfoto_bloco">
+        <h4>📐 Medir na foto (com régua ou paquímetro de referência)</h4>
+        <p style="font-size:12.5px; color:#aebbd0; margin-bottom:8px;">
+          O aplicativo mede por escala: você fotografa a peça com uma <b>régua ou paquímetro de comprimento conhecido</b> ao lado, no <b>mesmo plano</b> da peça e com a câmera <b>de frente</b> (perpendicular), marca as duas pontas da referência e depois as duas pontas do que quer medir.
+          O resultado é uma <b>estimativa</b> com incerteza informada. <b>Confirme sempre com paquímetro, pente de rosca ou chave</b> antes de apertar ou comprar peça.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:10px;">
+          <button type="button" class="button" style="margin-top:0;" onclick="document.getElementById('medfoto_input').click()">📷 Foto / arquivo</button>
+          <input type="file" accept="image/*" id="medfoto_input" style="display:none;" onchange="medFotoCarregar(this)">
+          <div class="field" style="min-width:150px; flex:0 0 190px;">
+            <label>Comprimento da referência (mm)</label>
+            <input type="number" id="medfoto_ref_mm" min="1" step="0.1" placeholder="ex: 50 (trecho da régua)">
+          </div>
+          <div class="field" style="min-width:190px; flex:0 0 230px;">
+            <label>O que estou medindo?</label>
+            <select id="medfoto_modo" onchange="medFotoCalcular()">
+              <option value="chave">Entre faces da porca ou cabeça (chave)</option>
+              <option value="diametro">Diâmetro do estojo ou parafuso</option>
+              <option value="livre">Medida livre (só comprimento)</option>
+            </select>
+          </div>
+          <button type="button" class="button secondary" style="margin-top:0;" onclick="medFotoReiniciar()">↺ Refazer marcações</button>
+        </div>
+        <div id="medfoto_instrucao" style="font-size:13px; color:#ffd479; margin-bottom:6px;">Carregue uma foto para começar.</div>
+        <div style="background:#050c17; border:1px solid #1e3a5f; border-radius:10px; padding:6px; text-align:center;">
+          <canvas id="medfoto_canvas" style="max-width:100%; height:auto; touch-action:none; cursor:crosshair; display:none;"></canvas>
+          <div id="medfoto_vazio" style="color:#8190a7; font-size:13px; padding:26px 10px;">📷 Nenhuma foto carregada.</div>
+        </div>
+        <div id="medfoto_resultado" class="resultado" style="margin-top:10px; min-height:20px;"></div>
+      </div>
       <div class="content-block">
         <h4>📸 Identificação Visual da Cabeça do Parafuso & Porca</h4>
         <p>
@@ -13865,7 +13898,7 @@ function selecionarModoGemini(modo) {
 
 
 /* ================= INTEGRAÇÃO OPENAI / CHATGPT & DALL-E 3 ================= */
-const OPENAI_API_KEY_PADRAO = typeof atob === 'function' ? atob('c2stcHJvai04ZkhaUUtMaWY5NmNWcDBjcG1lWk1qQW5kLTNXby1fSWZWQk1Ea1hjZ09nSEMydDVFZll6cWFJVGlKZlZmcGhwbTkydC1sUHExeFQzQmxia0ZKX0otMWlONGZZakhYMFpDcTczN3pJV0tvUFZEcXNnOThiQlhkUWZXLVJ4b2hFZlJWTExxME14OThhNjNST1otV3M2cDdIandXY0E=') : '';
+const OPENAI_API_KEY_PADRAO = ''; // chave removida do código por segurança: informe a sua no painel de IA
 
 function obterChaveOpenAI() {
   const salva = localStorage.getItem('openai_api_key');
@@ -21544,6 +21577,10 @@ function atualizarProgressoRota() {
   }
 }
 
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
 function renderizarListaEquipamentos() {
   const busca = (document.getElementById('busca_equip')?.value || '').toLowerCase();
   const filtroStatus = document.getElementById('filtro_status_equip')?.value || 'todos';
@@ -21573,9 +21610,9 @@ function renderizarListaEquipamentos() {
     let statusBadge = '';
     let cardBorder = '#1a3c63';
     if (e.status === 'em_dia') {
-      statusBadge = `<span class="cmms-status-badge cmms-status-ok">🟢 EM DIA • Próx: ${e.proxima_data || '28/09'}</span>`;
+      statusBadge = `<span class="cmms-status-badge cmms-status-ok">🟢 EM DIA • Próx: ${escHtml(e.proxima_data || '---')}</span>`;
     } else if (e.status === 'atrasada') {
-      statusBadge = `<span class="cmms-status-badge cmms-status-atrasada">🟡 ATRASADA • Venceu há ${Math.abs(e.dias_restantes || 5)} dias</span>`;
+      statusBadge = `<span class="cmms-status-badge cmms-status-atrasada">🟡 ATRASADA${e.dias_restantes ? ' • Venceu há ' + Math.abs(parseInt(e.dias_restantes, 10) || 0) + ' dias' : ''}</span>`;
       cardBorder = '#d97706';
     } else {
       statusBadge = `<span class="cmms-status-badge cmms-status-critica">🔴 CRÍTICA • NC Pendente</span>`;
@@ -21588,17 +21625,17 @@ function renderizarListaEquipamentos() {
       <div class="cmms-card" style="border-left:4px solid ${cardBorder};">
         <div class="cmms-card-top">
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span class="cmms-card-tag">${e.tag}</span>
-            <span class="cmms-card-nome" style="color:#f8fafc; font-weight:700;">${e.nome}</span>
+            <span class="cmms-card-tag">${escHtml(e.tag)}</span>
+            <span class="cmms-card-nome" style="color:#f8fafc; font-weight:700;">${escHtml(e.nome)}</span>
           </div>
           ${statusBadge}
         </div>
 
         <div class="cmms-grid-meta" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:6px; font-size:11.5px; color:#94a3b8; margin:8px 0;">
-          <div><b style="color:#cbd5e1;">📍 Local:</b> ${e.local_texto || 'Área Industrial'}</div>
-          <div><b style="color:#38bdf8;">📜 Norma:</b> <span style="color:#e0f2fe; font-family:monospace;">${e.norma || 'ABNT NBR 10067'}</span></div>
-          <div><b style="color:#fde047;">⚡ Tipo:</b> ${e.tipo_inspecao || 'Preventiva / Preditiva'}</div>
-          <div><b style="color:#a78bfa;">📊 Leituras:</b> Temp ${med.temp}°C · Vib ${med.vib} mm/s · ${med.ruido} dB</div>
+          <div><b style="color:#cbd5e1;">📍 Local:</b> ${escHtml(e.local_texto || '---')}</div>
+          <div><b style="color:#38bdf8;">📜 Norma:</b> <span style="color:#e0f2fe; font-family:monospace;">${escHtml(e.norma || '---')}</span></div>
+          <div><b style="color:#fde047;">⚡ Tipo:</b> ${escHtml(e.tipo_inspecao || '---')}</div>
+          <div><b style="color:#a78bfa;">📊 Leituras:</b> Temp ${escHtml(med.temp)}°C · Vib ${escHtml(med.vib)} mm/s · ${escHtml(med.ruido)} dB</div>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; border-top:1px solid #1a304d; padding-top:10px;">
@@ -21606,13 +21643,13 @@ function renderizarListaEquipamentos() {
             Última inspeção: ${e.ultima_inspecao ? new Date(e.ultima_inspecao).toLocaleDateString('pt-BR') : 'Não registrada'}
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="button" style="background:#0284c7; border-color:#38bdf8; font-size:12px; font-weight:bold; padding:6px 14px; margin:0;" onclick="abrirModalChecklist('${e.tag}')">
+            <button type="button" class="button" style="background:#0284c7; border-color:#38bdf8; font-size:12px; font-weight:bold; padding:6px 14px; margin:0;" data-tag="${escHtml(e.tag)}" onclick="abrirModalChecklist(this.dataset.tag)">
               ⚡ Iniciar Inspeção
             </button>
-            <button type="button" class="button secondary" style="font-size:11.5px; padding:6px 12px; margin:0;" onclick="abrirHistoricoEquipamentoTag('${e.tag}', '${e.id}')">
+            <button type="button" class="button secondary" style="font-size:11.5px; padding:6px 12px; margin:0;" data-tag="${escHtml(e.tag)}" data-id="${escHtml(e.id)}" onclick="abrirHistoricoEquipamentoTag(this.dataset.tag, this.dataset.id)">
               📜 Histórico TAG
             </button>
-            <button type="button" class="button secondary" style="font-size:11.5px; padding:6px 12px; margin:0; background:#0e2942; border-color:#0284c7; color:#7dd3fc;" onclick="iniciarRelatorioParaAtivo('${e.tag}', '${e.nome}')">
+            <button type="button" class="button secondary" style="font-size:11.5px; padding:6px 12px; margin:0; background:#0e2942; border-color:#0284c7; color:#7dd3fc;" data-tag="${escHtml(e.tag)}" data-nome="${escHtml(e.nome)}" onclick="iniciarRelatorioParaAtivo(this.dataset.tag, this.dataset.nome)">
               📄 Emitir Laudo A4
             </button>
           </div>
@@ -22627,16 +22664,172 @@ function verificarTolerancia() {
     el.innerText = 'Preencha cota nominal, as duas tolerâncias e o valor medido.';
     return;
   }
-  const limiteMax = nominal + sup;
-  const limiteMin = nominal - inf;
-  const aprovado = medido >= limiteMin && medido <= limiteMax;
+  // Arredonda a 6 casas para evitar erro de ponto flutuante (ex.: 12,7 + 0,1 = 12,799999...)
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  const supAbs = Math.abs(sup);   // tolerância superior informada como valor positivo
+  const infAbs = Math.abs(inf);   // tolerância inferior informada como valor positivo (subtrai do nominal)
+  const limiteMax = r6(nominal + supAbs);
+  const limiteMin = r6(nominal - infAbs);
+  const aprovado = r6(medido) >= limiteMin && r6(medido) <= limiteMax;
+  const folgaLimite = Math.min(Math.abs(r6(medido) - limiteMin), Math.abs(limiteMax - r6(medido)));
+  const perto = folgaLimite <= 0.005;
 
   el.className = aprovado ? 'resultado ok' : 'resultado erro';
   el.innerText =
     `Limite máximo: ${limiteMax.toFixed(3)} mm\n` +
     `Limite mínimo: ${limiteMin.toFixed(3)} mm\n` +
     `Valor medido: ${medido.toFixed(3)} mm\n` +
-    `Resultado: ${aprovado ? 'APROVADO ✔' : 'REPROVADO ✘'}`;
+    `Resultado: ${aprovado ? 'APROVADO ✔' : 'REPROVADO ✘'}` +
+    (perto ? `\nAtenção: valor a ${folgaLimite.toFixed(3)} mm de um limite. Considere a incerteza do instrumento e confira a medição (ISO 14253-1).` : '');
+}
+
+
+/* ===================== MEDIÇÃO NA FOTO (escala por referência) ===================== */
+const MEDFOTO = { img: null, pts: [], escalaPxMm: null };
+const MEDFOTO_PX_INCERTEZA = 2; // erro de marcação assumido por ponto, em pixels da imagem exibida (toque/clique)
+
+function medFotoCarregar(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f);
+  const im = new Image();
+  im.onload = () => {
+    MEDFOTO.img = im;
+    const cv = document.getElementById('medfoto_canvas');
+    const maxW = 1600;
+    const esc = Math.min(1, maxW / im.naturalWidth);
+    cv.width = Math.round(im.naturalWidth * esc);
+    cv.height = Math.round(im.naturalHeight * esc);
+    cv.style.display = 'inline-block';
+    document.getElementById('medfoto_vazio').style.display = 'none';
+    cv.onpointerdown = medFotoClique;
+    medFotoReiniciar();
+    URL.revokeObjectURL(url);
+  };
+  im.onerror = () => { alert('Não foi possível abrir essa imagem.'); URL.revokeObjectURL(url); };
+  im.src = url;
+  input.value = '';
+}
+
+function medFotoReiniciar() {
+  MEDFOTO.pts = [];
+  MEDFOTO.escalaPxMm = null;
+  medFotoDesenhar();
+  medFotoAtualizarTexto();
+  const r = document.getElementById('medfoto_resultado');
+  if (r) { r.className = 'resultado'; r.innerText = ''; }
+}
+
+function medFotoClique(e) {
+  if (!MEDFOTO.img || MEDFOTO.pts.length >= 4) return;
+  e.preventDefault();
+  const cv = document.getElementById('medfoto_canvas');
+  const rect = cv.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (cv.width / rect.width);
+  const y = (e.clientY - rect.top) * (cv.height / rect.height);
+  MEDFOTO.pts.push({ x, y });
+  medFotoDesenhar();
+  medFotoAtualizarTexto();
+  if (MEDFOTO.pts.length === 4) medFotoCalcular();
+}
+
+function medFotoDist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+function medFotoDesenhar() {
+  const cv = document.getElementById('medfoto_canvas');
+  if (!cv || !MEDFOTO.img) return;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(MEDFOTO.img, 0, 0, cv.width, cv.height);
+  const cores = ['#22c55e', '#22c55e', '#f59e0b', '#f59e0b'];
+  const raio = Math.max(5, cv.width / 220);
+  const linha = (a, b, cor) => { ctx.strokeStyle = cor; ctx.lineWidth = Math.max(2, cv.width / 700); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+  if (MEDFOTO.pts.length >= 2) linha(MEDFOTO.pts[0], MEDFOTO.pts[1], cores[0]);
+  if (MEDFOTO.pts.length >= 4) linha(MEDFOTO.pts[2], MEDFOTO.pts[3], cores[2]);
+  MEDFOTO.pts.forEach((p, i) => {
+    ctx.fillStyle = cores[i]; ctx.beginPath(); ctx.arc(p.x, p.y, raio, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+}
+
+function medFotoAtualizarTexto() {
+  const el = document.getElementById('medfoto_instrucao');
+  if (!el) return;
+  if (!MEDFOTO.img) { el.innerText = 'Carregue uma foto para começar.'; return; }
+  const n = MEDFOTO.pts.length;
+  const msgs = [
+    '1) Digite o comprimento da referência em mm e toque na PRIMEIRA ponta da referência (verde).',
+    '2) Toque na SEGUNDA ponta da referência (verde).',
+    '3) Toque numa ponta do que quer medir (laranja).',
+    '4) Toque na outra ponta do que quer medir (laranja).',
+    'Medição concluída. Use "Refazer marcações" para medir de novo.'
+  ];
+  el.innerText = msgs[n];
+}
+
+function medFotoCalcular() {
+  const res = document.getElementById('medfoto_resultado');
+  if (!res) return;
+  if (MEDFOTO.pts.length < 4) return;
+  const refMm = parseFloat(document.getElementById('medfoto_ref_mm').value);
+  if (!(refMm > 0)) {
+    res.className = 'resultado erro';
+    res.innerText = 'Informe o comprimento real da referência em mm (campo acima) e toque em "Refazer marcações" se necessário.';
+    return;
+  }
+  const refPx = medFotoDist(MEDFOTO.pts[0], MEDFOTO.pts[1]);
+  const medPx = medFotoDist(MEDFOTO.pts[2], MEDFOTO.pts[3]);
+  if (refPx < 30) {
+    res.className = 'resultado erro';
+    res.innerText = 'A referência ficou muito curta na foto (menos de 30 px). Aproxime a câmera ou use um trecho maior da régua.';
+    return;
+  }
+  // fator entre o canvas e o que o usuario ve (incerteza em pixels de tela convertida para pixels do canvas)
+  const cv = document.getElementById('medfoto_canvas');
+  const rect = cv.getBoundingClientRect();
+  const fator = rect.width ? cv.width / rect.width : 1;
+  const u = MEDFOTO_PX_INCERTEZA * fator;                 // incerteza por ponto, em px do canvas
+  const escala = refMm / refPx;                            // mm por pixel
+  const medMm = medPx * escala;
+  // incerteza relativa combinada: dois pontos em cada medida (u*sqrt2 por distancia)
+  const uRef = (u * Math.SQRT2) / refPx;
+  const uMed = (u * Math.SQRT2) / medPx;
+  const uRel = Math.sqrt(uRef * uRef + uMed * uMed);
+  const uMm = medMm * uRel;
+  const modo = document.getElementById('medfoto_modo').value;
+
+  let txt = `Medida estimada: ${medMm.toFixed(2)} mm (${(medMm / 25.4).toFixed(3)} pol)\n` +
+            `Incerteza só de marcação: ±${uMm.toFixed(2)} mm\n` +
+            `Não incluída: erro de perspectiva, distorção da lente e régua fora do plano da peça (podem somar ±1 mm ou mais).`;
+
+  const cands = [];
+  const tol = uMm + 0.5; // folga extra para o erro de perspectiva
+  if (modo === 'chave') {
+    DADOS_FASTENERS_METRICOS.forEach(m => {
+      [['ISO', m.chaveIso], ['DIN', m.chave]].forEach(([nome, v]) => {
+        if (v && Math.abs(v - medMm) <= tol && !cands.some(k => k.rosca === m.rosca)) cands.push({ rosca: m.rosca, info: `chave ${v} mm (${nome})`, d: Math.abs(v - medMm) });
+      });
+    });
+    DADOS_FASTENERS_POLEGADA.forEach(m => {
+      if (m.chaveMm && Math.abs(m.chaveMm - medMm) <= tol) cands.push({ rosca: m.rosca, info: `chave ${m.chavePol}" (${m.chaveMm} mm)`, d: Math.abs(m.chaveMm - medMm) });
+    });
+    txt += '\n\nCandidatos de rosca pela medida entre faces (porca ou cabeça sextavada):';
+  } else if (modo === 'diametro') {
+    DADOS_FASTENERS_METRICOS.forEach(m => { if (Math.abs(m.dNom - medMm) <= tol) cands.push({ rosca: m.rosca, info: `Ø nominal ${m.dNom} mm, passo ${m.passo} mm`, d: Math.abs(m.dNom - medMm) }); });
+    DADOS_FASTENERS_POLEGADA.forEach(m => { if (Math.abs(m.dNomMm - medMm) <= tol) cands.push({ rosca: m.rosca, info: `Ø nominal ${m.dNomPol} (${m.dNomMm} mm)`, d: Math.abs(m.dNomMm - medMm) }); });
+    txt += '\n\nCandidatos de rosca pelo diâmetro externo (rosca nova; rosca gasta mede menos):';
+  }
+  if (modo !== 'livre') {
+    cands.sort((a, b) => a.d - b.d);
+    if (cands.length) {
+      txt += '\n' + cands.slice(0, 6).map(k => `• ${k.rosca} — ${k.info}`).join('\n');
+      txt += '\n\nMais de um candidato é normal (M e polegada têm medidas próximas). Só confirme a rosca com pente de rosca, paquímetro ou a chave encaixada.';
+    } else {
+      txt += '\n• Nenhuma rosca das tabelas do app dentro da incerteza. Refaça a foto ou meça com paquímetro.';
+    }
+  }
+  res.className = 'resultado ok';
+  res.innerText = txt;
 }
 
 /* ===================== RELATÓRIO ===================== */
@@ -22938,7 +23131,7 @@ function fecharBannerPWA() {
 // Registro do Service Worker para suporte PWA offline
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=5.3').then((reg) => {
+    navigator.serviceWorker.register('sw.js?v=5.4').then((reg) => {
       try { reg.update(); } catch(e) {}
     }).catch((err) => {
       console.warn('Mecânica 4.0 IA: Falha ao registrar Service Worker:', err);
@@ -24084,7 +24277,7 @@ const DADOS_FASTENERS_METRICOS = [
   { rosca: "M5", passo: 0.80, chave: 8, chaveIso: 8, dNom: 5.0, hPorca: 4.0, broca: 4.2, torqueLub: 4.8, torqueSec: 6.2, sistema: "metrico", tipo: "Métrica Normal", obs: "Foto 1 (Chave 7/8) & Foto 2 (8mm)" },
   { rosca: "M6", passo: 1.00, chave: 10, chaveIso: 10, dNom: 6.0, hPorca: 5.0, broca: 5.0, torqueLub: 8.5, torqueSec: 11.0, sistema: "metrico", tipo: "Métrica Normal", obs: "Foto 1 (Chave 8/10) & Foto 2 (10mm)" },
   { rosca: "M7", passo: 1.00, chave: 11, chaveIso: 11, dNom: 7.0, hPorca: 5.5, broca: 6.0, torqueLub: 14.0, torqueSec: 18.0, sistema: "metrico", tipo: "Métrica Normal", obs: "Foto 1 (Chave 9/11)" },
-  { rosca: "M8", passo: 1.25, chave: 13, chaveIso: 14, dNom: 8.0, hPorca: 6.5, broca: 6.8, torqueLub: 21.0, torqueSec: 27.0, sistema: "metrico", tipo: "Métrica Normal", obs: "Foto 1 (Chave 10/13) & Foto 2 (14mm / DIN 13mm)" },
+  { rosca: "M8", passo: 1.25, chave: 13, chaveIso: 13, dNom: 8.0, hPorca: 6.5, broca: 6.8, torqueLub: 21.0, torqueSec: 27.0, sistema: "metrico", tipo: "Métrica Normal", obs: "Foto 1 (Chave 10/13) & Foto 2 (14mm / DIN 13mm)" },
   { rosca: "M10", passo: 1.50, chave: 17, chaveIso: 16, dNom: 10.0, hPorca: 8.0, broca: 8.5, torqueLub: 42.0, torqueSec: 54.0, sistema: "metrico", tipo: "Métrica Normal", obs: "Foto 1 (Chave 11/17) & Foto 2 (17mm / ISO 16mm)" },
   { rosca: "M12", passo: 1.75, chave: 19, chaveIso: 18, dNom: 12.0, hPorca: 10.0, broca: 10.2, torqueLub: 73.0, torqueSec: 93.0, sistema: "metrico", tipo: "Métrica Normal", obs: "Foto 1 (Chave 12/19) & Foto 2 (19mm / ISO 18mm)" },
   { rosca: "M14", passo: 2.00, chave: 22, chaveIso: 21, dNom: 14.0, hPorca: 11.0, broca: 12.0, torqueLub: 115.0, torqueSec: 150.0, sistema: "metrico", tipo: "Métrica Normal", obs: "Foto 1 (Chave 13/22) & Foto 2 (22mm / ISO 21mm)" },
@@ -24320,7 +24513,7 @@ function selecionarFastenerPorChave(val) {
     // Procura em métricos
     const matchesMetrico = DADOS_FASTENERS_METRICOS.filter(m => m.chave === mm || m.chaveIso === mm);
     // Procura na foto 1
-    const matchesFoto1 = DADOS_FOTO1_CHAVES.filter(f => parseFloat(f.chave) === mm);
+    const matchesFoto1 = []; // Foto 1 de internet nao e normativa e contradiz DIN/ISO: fora da busca
 
     let html = '<div style="background:#050c17; border:1.5px solid #ca8a04; border-radius:10px; padding:16px;">';
     html += '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px solid #1e3a5f; padding-bottom:8px;">';
@@ -26718,7 +26911,7 @@ function atualizarOpcoesRosca() {
       select.appendChild(opt);
     });
     const classeSelect = document.getElementById('torque_classe');
-    if (classeSelect.value.startsWith('SAE')) {
+    if (!['8.8','10.9','12.9','A2-70','4.6'].includes(classeSelect.value)) {
       classeSelect.value = '8.8';
     }
   } else {
@@ -26730,7 +26923,7 @@ function atualizarOpcoesRosca() {
       select.appendChild(opt);
     });
     const classeSelect = document.getElementById('torque_classe');
-    if (!classeSelect.value.startsWith('SAE') && classeSelect.value !== 'B7') {
+    if (!['SAE-2','SAE-5','SAE-8','B7','B16','B8'].includes(classeSelect.value)) {
       classeSelect.value = 'B7';
     }
   }
@@ -26749,11 +26942,32 @@ function calcularTorque() {
   if (sistema === 'metrico') {
     dadosRosca = roscasMetricas[rosca];
     if (!dadosRosca) return;
-    tRef = dadosRosca.tRef[classe] || dadosRosca.tRef['8.8'] || 206;
+    tRef = dadosRosca.tRef[classe];
   } else {
     dadosRosca = roscasPolegada[rosca];
     if (!dadosRosca) return;
-    tRef = dadosRosca.tRef[classe] || dadosRosca.tRef['B7'] || dadosRosca.tRef['SAE-5'] || 373;
+    tRef = dadosRosca.tRef[classe];
+  }
+
+  // Bloqueios: nenhuma combinação inválida ou sem validação gera número de torque.
+  let bloqueio = null;
+  if (typeof tRef !== 'number') {
+    bloqueio = 'Combinação inválida: a classe ' + classe + ' não existe para a rosca ' + rosca + ' neste sistema. Escolha outra classe.';
+  } else if (classe === 'B8') {
+    bloqueio = 'Estojo ASTM A193 B8: o escoamento depende da classe (Classe 1: 207 MPa; Classe 2: 345 a 655 MPa conforme o diâmetro) e o torque não está validado neste aplicativo. Consulte o procedimento da junta ou o manual do fabricante.';
+  } else if (classe === 'SAE-2' && dadosRosca.d > 19.05) {
+    bloqueio = 'SAE Grau 2 acima de 3/4": a resistência é menor que a usada na tabela. Torque não liberado; consulte o manual do fabricante.';
+  } else if (classe === 'SAE-5' && dadosRosca.d > 25.4) {
+    bloqueio = 'SAE Grau 5 acima de 1": a resistência é menor que a usada na tabela. Torque não liberado; consulte o manual do fabricante.';
+  }
+  if (bloqueio) {
+    ['tkpi_nm','tkpi_lbft','tkpi_kgfm','tkpi_forca'].forEach(id => { const e = document.getElementById(id); if (e) e.innerText = '—'; });
+    const det = document.getElementById('torque_detalhe_texto');
+    if (det) det.innerHTML = '<b>Especificação:</b> ' + rosca + ' | Classe/Material: <b>' + classe + '</b><br>• <b>Torque não liberado.</b>';
+    const ban = document.getElementById('torque_alerta_banner');
+    if (ban) { ban.className = 'alerta-anti-erro perigo'; ban.innerHTML = '🚫 <b>TORQUE NÃO LIBERADO:</b> ' + bloqueio; }
+    ultimoCalculoTorque = null;
+    return;
   }
 
   // Fator de escala por atrito em relação a μ=0.15:
@@ -26764,17 +26978,17 @@ function calcularTorque() {
 
   let tensaoEscoamento = 640;
   if (classe === '4.6') tensaoEscoamento = 240;
-  if (classe === '8.8') tensaoEscoamento = 640;
+  if (classe === '8.8') tensaoEscoamento = (dadosRosca.d > 16 ? 660 : 640);
   if (classe === '10.9') tensaoEscoamento = 940;
-  if (classe === '12.9') tensaoEscoamento = 1080;
+  if (classe === '12.9') tensaoEscoamento = 1100;
   if (classe === 'B7' || classe === 'B16') tensaoEscoamento = 724;
-  if (classe === 'B8' || classe === 'A2-70') tensaoEscoamento = 450;
+  if (classe === 'A2-70') tensaoEscoamento = 450;
   if (classe === 'SAE-2') tensaoEscoamento = 393;
   if (classe === 'SAE-5') tensaoEscoamento = 634;
   if (classe === 'SAE-8') tensaoEscoamento = 896;
 
-  // Pré-carga axial calculada com segurança a 70% do escoamento para flanges e 90% para máquinas
-  const coefCarga = (classe === 'B7' || classe === 'B16' || classe === 'B8') ? 0.70 : 0.85;
+  // Pré-carga axial de referência: 70% do escoamento (estojos B7/B16) e 85% (demais classes)
+  const coefCarga = (classe === 'B7' || classe === 'B16') ? 0.70 : 0.85;
   const forcaPreCargaKn = (coefCarga * tensaoEscoamento * dadosRosca.as) / 1000;
 
   document.getElementById('tkpi_nm').innerText = torqueNm >= 100 ? torqueNm.toFixed(0) : torqueNm.toFixed(1);
@@ -26794,23 +27008,24 @@ function calcularTorque() {
 
   document.getElementById('torque_detalhe_texto').innerHTML = 
     `<b>Especificação:</b> ${rosca} | Classe/Material: <b>${classe}</b> | Fator Atrito: <b>μ = ${atrito.toFixed(2)}</b><br>` +
-    `• Faixa recomendada no Torquímetro (±5%): <b>${minNm} a ${maxNm} N·m</b><br>` +
+    `• Faixa de referência no torquímetro (±5% de tolerância do aperto): <b>${minNm} a ${maxNm} N·m</b><br>` +
+    `• <i>Valor de referência: o atrito real (lubrificante, rosca, acabamento) varia muito e muda a pré-carga. Confirme no procedimento da junta ou no manual do fabricante.</i><br>` +
     `• Força de aperto axial gerada na junta: <b>${forcaPreCargaKn.toFixed(1)} kN</b> (~ ${(forcaPreCargaKn * 101.97).toFixed(0)} kgf)<br>` +
     `• Ferramenta recomendada: ${chaveInfo}`;
 
   const banner = document.getElementById('torque_alerta_banner');
   if (atrito <= 0.10) {
     banner.className = 'alerta-anti-erro aviso';
-    banner.innerHTML = `💡 <b>ATENÇÃO ANTI-ERRO (Graxa / Pasta MoS₂):</b> Com lubrificante antiaderente à base de Bissulfeto de Molibdênio o atrito cai cerca de 33%. O torque necessário é menor. NUNCA aplique torque de especificação "seca" com pasta MoS₂, sob grave risco de estiramento plástico do estojo!`;
+    banner.innerHTML = `💡 <b>ATENÇÃO (lubrificante de baixo atrito):</b> Com atrito menor o mesmo torque gera pré-carga maior. Use o valor de torque especificado para o lubrificante efetivamente aplicado; não reutilize o valor de rosca seca ou com óleo.`;
   } else if (atrito >= 0.20) {
     banner.className = 'alerta-anti-erro aviso';
-    banner.innerHTML = `⚠️ <b>ALERTA ANTI-ERRO (Fixador Seco):</b> Fixadores secos perdem até 90% da força do torquímetro apenas vencendo atrito e asperezas. Recomenda-se aplicar lubrificante conforme ASME PCC-1 Tabela 1.`;
+    banner.innerHTML = `⚠️ <b>ATENÇÃO (fixador seco ou atrito alto):</b> Com atrito alto parte maior do torque é gasta vencendo o atrito e a pré-carga resultante é menor e mais dispersa. Confirme o lubrificante exigido no procedimento da junta.`;
   } else if (classe === '4.6' || classe === 'SAE-2') {
     banner.className = 'alerta-anti-erro perigo';
-    banner.innerHTML = `🚨 <b>ALERTA DE SEGURANÇA:</b> A classe ${classe} possui baixa resistência mecânica. PROIBIDO o uso em linhas pressurizadas, vapor, bombas ou mancais.`;
+    banner.innerHTML = `🚨 <b>ALERTA DE SEGURANÇA:</b> A classe ${classe} tem baixa resistência mecânica. Não a use em junta de pressão, vapor, bomba ou mancal sem autorização do projeto ou do manual do fabricante.`;
   } else {
     banner.className = 'alerta-anti-erro ok';
-    banner.innerHTML = `✔ <b>CONDIÇÃO SEGURA:</b> Lubrificação leve (μ = 0,15) proporciona assentamento estável e repetível segundo as normas ASME PCC-1, DIN e VDI 2230.`;
+    banner.innerHTML = `ℹ️ <b>VALOR DE REFERÊNCIA:</b> torque calculado para atrito μ = ${atrito.toFixed(2)}, só como orientação. Confirme no procedimento da junta ou no manual do fabricante antes de apertar.`;
   }
 
   ultimoCalculoTorque = {
@@ -26886,125 +27101,24 @@ function carregarFotoTorqueDirect(input) {
 }
 
 async function analisarFotoTorqueIA(file) {
-  const feedbackBox = document.getElementById('torque_ia_feedback_box');
-  if (feedbackBox) {
-    feedbackBox.style.display = 'block';
-    const elTit = document.getElementById('torque_ia_titulo_componente');
-    const elSub = document.getElementById('torque_ia_sub_componente');
-    const elBad = document.getElementById('torque_ia_badge_confianca');
-    if (elTit) elTit.innerText = '⚡ Escaneando imagem com IA Industrial...';
-    if (elSub) elSub.innerText = 'Identificando geometria de cabeça/estojo, carimbo de norma e contexto do equipamento...';
-    if (elBad) elBad.innerText = 'Analisando...';
-    feedbackBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  // O app NÃO identifica rosca, classe ou norma pela imagem. A foto serve apenas como registro.
+  const box = document.getElementById('torque_ia_feedback_box');
+  if (box) box.style.display = 'none';
+  let aviso = document.getElementById('torque_foto_aviso');
+  if (!aviso) {
+    aviso = document.createElement('div');
+    aviso.id = 'torque_foto_aviso';
+    aviso.style.cssText = 'margin-top:16px; background:#0b1d33; border:1px solid #1e5a8e; border-left:4px solid #38bdf8; border-radius:10px; padding:14px 16px; color:#cbd5e1; font-size:13px; line-height:1.6;';
+    if (box && box.parentNode) box.parentNode.insertBefore(aviso, box);
   }
-
-  await new Promise(r => setTimeout(r, 450));
-
-  let nomeArquivo = (file && file.name ? file.name.toLowerCase() : '');
-  
-  // Valores padrão inteligentes (Estojo Petrobras B7 3/4" ou Parafuso M16 8.8)
-  let roscaDetectada = '3/4"-10';
-  let classeDetectada = 'B7';
-  let tipoComponente = 'Estojo ASTM A193 B7 com Porca 2H';
-  let subDescricao = 'Estojo em aço liga Cr-Mo temperado e revenido com porcas pesadas ASTM A194 2H (Padrão Usinas / Refinarias)';
-  let equipamentoContexto = 'Flange Industrial ASME B16.5';
-  let confianca = 99;
-
-  // Reconhecimento de contexto de equipamento
-  if (nomeArquivo.includes('bomba') || nomeArquivo.includes('pump') || nomeArquivo.includes('mancal') || nomeArquivo.includes('voluta')) {
-    equipamentoContexto = 'Bomba Centrífuga API 610 (Carcaça / Mancal)';
-    roscaDetectada = 'M16';
-    classeDetectada = '8.8';
-    tipoComponente = 'Parafuso Sextavado de Bomba Centrífuga';
-    subDescricao = 'Fixação de carcaça e suportes de rolamento com aço médio carbono temperado DIN 931';
-  } else if (nomeArquivo.includes('valvula') || nomeArquivo.includes('valve') || nomeArquivo.includes('psv') || nomeArquivo.includes('gaveta')) {
-    equipamentoContexto = 'Válvula Industrial (Castelo / Flange de Linha)';
-    roscaDetectada = '5/8"-11';
-    classeDetectada = 'B7';
-    tipoComponente = 'Estojo B7 para Castelo de Válvula';
-    subDescricao = 'Aço Cr-Mo temperado para retenção de alta pressão e estanqueidade de junta espiralada';
-  } else if (nomeArquivo.includes('redutor') || nomeArquivo.includes('gearbox')) {
-    equipamentoContexto = 'Redutor de Velocidade (Bipartição / Mancal)';
-    roscaDetectada = 'M20';
-    classeDetectada = '10.9';
-    tipoComponente = 'Parafuso de Bipartição de Redutor';
-    subDescricao = 'Aço Liga 10.9 de alta tensão para suportar forças de engrenamento sem abertura da junta';
-  } else if (nomeArquivo.includes('motor') || nomeArquivo.includes('eletrico')) {
-    equipamentoContexto = 'Motor Elétrico Trifásico (Tampas / Base)';
-    roscaDetectada = 'M12';
-    classeDetectada = '8.8';
-    tipoComponente = 'Parafuso de Tampa / Fixação de Motor';
-    subDescricao = 'Rosca métrica padrão com arruela de pressão para amortecimento de vibração';
-  } else if (nomeArquivo.includes('filtro') || nomeArquivo.includes('atemperacao') || nomeArquivo.includes('38lce')) {
-    equipamentoContexto = 'Filtro do Sistema de Atemperação / Vaso de Pressão';
-    roscaDetectada = '3/4"-10';
-    classeDetectada = 'B7';
-    tipoComponente = 'Estojo ASTM A193 B7 da Tampa do Filtro';
-    subDescricao = 'Linha de água e vapor em usina termelétrica com aperto cruzado ASME PCC-1';
-  }
-
-  // Reconhecimento de marcação e material do fixador
-  if (nomeArquivo.includes('b16') || nomeArquivo.includes('superaquecido')) {
-    classeDetectada = 'B16';
-    tipoComponente = 'Estojo ASTM A193 B16 (Cr-Mo-V)';
-    subDescricao = 'Fixador especial para vapor superaquecido até 538°C (Usinas Termelétricas / Caldeiras)';
-    confianca = 99;
-  } else if (nomeArquivo.includes('b8') || nomeArquivo.includes('inox') || nomeArquivo.includes('316') || nomeArquivo.includes('a2') || nomeArquivo.includes('a4')) {
-    classeDetectada = 'B8';
-    tipoComponente = 'Estojo / Parafuso em Aço Inox ASTM A193 B8 (AISI 304/316)';
-    subDescricao = 'Fixador austenítico para ambientes quimicamente agressivos e água desmineralizada';
-    confianca = 98;
-  } else if (nomeArquivo.includes('10.9') || nomeArquivo.includes('109')) {
-    classeDetectada = '10.9';
-    roscaDetectada = 'M20';
-    tipoComponente = 'Parafuso Sextavado DIN ISO 898-1 Classe 10.9';
-    subDescricao = 'Aço Liga Temperado e Revenido para cargas severas (Escoamento 940 MPa)';
-    confianca = 99;
-  } else if (nomeArquivo.includes('12.9') || nomeArquivo.includes('129') || nomeArquivo.includes('allen')) {
-    classeDetectada = '12.9';
-    roscaDetectada = 'M16';
-    tipoComponente = 'Parafuso Cilíndrico Allen DIN 912 Classe 12.9';
-    subDescricao = 'Altíssima resistência mecânica (Escoamento 1080 MPa / Ruptura 1200 MPa)';
-    confianca = 99;
-  } else if (nomeArquivo.includes('grau8') || nomeArquivo.includes('sae8')) {
-    classeDetectada = 'SAE-8';
-    roscaDetectada = '3/4"-10';
-    tipoComponente = 'Parafuso SAE Grau 8 (6 Traços Radiais)';
-    subDescricao = 'Aço Liga Temperado em polegada UNC (Escoamento 896 MPa)';
-    confianca = 98;
-  }
-
-  // Detecção de diâmetro explícito
-  const padroesPolegada = [
-    { t: '1/2', r: '1/2"-13' },
-    { t: '5/8', r: '5/8"-11' },
-    { t: '3/4', r: '3/4"-10' },
-    { t: '7/8', r: '7/8"-9' },
-    { t: '1"', r: '1"-8' },
-    { t: '1_1/8', r: '1.1/8"-8' },
-    { t: '1.1/8', r: '1.1/8"-8' },
-    { t: '1_1/4', r: '1.1/4"-8' },
-    { t: '1.1/4', r: '1.1/4"-8' },
-    { t: '1_1/2', r: '1.1/2"-8' },
-    { t: '1.1/2', r: '1.1/2"-8' }
-  ];
-  for (const p of padroesPolegada) {
-    if (nomeArquivo.includes(p.t)) {
-      roscaDetectada = p.r;
-      break;
-    }
-  }
-
-  const padroesMetricos = ['m8', 'm10', 'm12', 'm14', 'm16', 'm18', 'm20', 'm22', 'm24', 'm27', 'm30', 'm33', 'm36'];
-  for (const m of padroesMetricos) {
-    if (nomeArquivo.includes(m)) {
-      roscaDetectada = m.toUpperCase();
-      if (classeDetectada === 'B7') classeDetectada = '8.8';
-      break;
-    }
-  }
-
-  atualizarFeedbackBoxIa(roscaDetectada, classeDetectada, confianca, tipoComponente, subDescricao, equipamentoContexto);
+  aviso.innerHTML =
+    '<b style="color:#7dd3fc;">📷 Foto registrada.</b> O aplicativo não identifica rosca, classe de resistência nem norma pela imagem. Use a foto como registro e confirme assim:<ol style="margin:8px 0 0 18px; padding:0;">' +
+    '<li><b>Classe:</b> leia a marcação na cabeça (8.8, 10.9, 12.9; SAE pelos traços radiais; B7/B8 e porca 2H/8 no estojo ou na porca).</li>' +
+    '<li><b>Diâmetro e passo:</b> meça o diâmetro externo com paquímetro e o passo com pente de rosca (use a calculadora de rosca do módulo Chaves).</li>' +
+    '<li><b>Chave:</b> meça a distância entre faces com paquímetro.</li>' +
+    '<li>Selecione rosca e classe no formulário acima e confira o torque no procedimento da junta ou no manual do fabricante.</li></ol>';
+  aviso.style.display = 'block';
+  aviso.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // 6. ATUALIZAÇÃO COMPLETA DO BOX DE FEEDBACK DE TORQUE IA
@@ -27535,6 +27649,7 @@ function desenharEsquemaCruz() {
 /* ===================== EXPORTAÇÃO DE TORQUE ===================== */
 function exportarTorqueParaRelatorio() {
   if (!ultimoCalculoTorque) calcularTorque();
+  if (!ultimoCalculoTorque) { alert('Torque não liberado para esta combinação. Escolha uma classe válida.'); return; }
   
   abrirModulo('relatorio');
   
@@ -27562,6 +27677,7 @@ function exportarTorqueParaRelatorio() {
 
 function copiarTorque() {
   if (!ultimoCalculoTorque) calcularTorque();
+  if (!ultimoCalculoTorque) { alert('Torque não liberado para esta combinação. Escolha uma classe válida.'); return; }
   const txt = `ESPECIFICAÇÃO DE TORQUE - MECÂNICA 4.0 IA\nRosca: ${ultimoCalculoTorque.rosca}\nClasse de Aço: ${ultimoCalculoTorque.classe}\nTorque Recomendado: ${ultimoCalculoTorque.torqueNm} N·m (${ultimoCalculoTorque.torqueLbFt} lbf·ft / ${ultimoCalculoTorque.torqueKgfM} kgf·m)\nForça de Aperto Axial: ${ultimoCalculoTorque.forcaKn} kN\nChave: ${ultimoCalculoTorque.chave}\nCondição de Atrito: μ = ${ultimoCalculoTorque.atrito}\nProcedimento: Aperto em cruz em 4 etapas (30%, 60%, 100% e volta de conferência).`;
   
   navigator.clipboard.writeText(txt).then(() => {
@@ -29808,23 +29924,34 @@ function selecionarCroquiTecnicoRobo(tipo) {
 }
 
 function calcularToleranciaIsoRobo() {
-  const d = parseFloat(document.getElementById('rf_iso_diametro')?.value) || 50;
+  const dRaw = parseFloat(document.getElementById('rf_iso_diametro')?.value);
+  const d = isNaN(dRaw) ? 50 : dRaw;
   const classe = document.getElementById('rf_iso_classe')?.value || 'H7_k6';
   const resBox = document.getElementById('rf_iso_resultado_box');
   if (!resBox) return;
 
-  if (d <= 0 || d > 500) {
-    resBox.innerHTML = '<span style="color:#f87171;">O diâmetro nominal deve estar entre 1 mm e 500 mm.</span>';
+  if (!(d > 3 && d <= 500)) {
+    resBox.innerHTML = '<span style="color:#f87171;">Esta calculadora cobre diâmetros nominais acima de 3 mm até 500 mm (faixas da ISO 286-1/-2). Informe um valor nessa faixa.</span>';
     return;
   }
 
-  // Fórmulas analíticas ISO 286 para tolerâncias fundamentais
-  const D = Math.max(1, d);
-  const i = 0.45 * Math.cbrt(D) + 0.001 * D; // unidade de tolerância padrão em μm
-  const it6 = Math.round(10 * i);
-  const it7 = Math.round(16 * i);
+  // Tabelas ISO 286-1/-2 (valores em μm) por faixa de diâmetro nominal (> início até fim, mm).
+  // Faixas: 3-6, 6-10, 10-18, 18-30, 30-50, 50-80, 80-120, 120-180, 180-250, 250-315, 315-400, 400-500
+  const FAIXAS = [6, 10, 18, 30, 50, 80, 120, 180, 250, 315, 400, 500];
+  const IT6 = [8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40];
+  const IT7 = [12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63];
+  const DESV = {
+    g: [-4, -5, -6, -7, -9, -10, -12, -14, -15, -17, -18, -20],   // es do eixo g
+    k: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5],                      // ei do eixo k (IT6)
+    m: [4, 6, 7, 8, 9, 11, 13, 15, 17, 20, 21, 23],               // ei do eixo m
+    p: [12, 15, 18, 22, 26, 32, 37, 43, 50, 56, 62, 68]           // ei do eixo p
+  };
+  const D = d;
+  const idx = FAIXAS.findIndex(f => D <= f);
+  const it6 = IT6[idx];
+  const it7 = IT7[idx];
 
-  // Furo H7: EI = 0, ES = +it7
+  // Furo H7: EI = 0, ES = +IT7
   const furoEI = 0;
   const furoES = it7;
 
@@ -29835,59 +29962,49 @@ function calcularToleranciaIsoRobo() {
   let recomendacao = '';
 
   if (classe === 'H7_g6') {
-    // g6: es = -2.5 * D^0.34
-    const es = -Math.round(2.5 * Math.pow(D, 0.34));
-    const ei = es - it6;
-    eixoES = es;
-    eixoEI = ei;
+    eixoES = DESV.g[idx];
+    eixoEI = eixoES - it6;
     tipoAjuste = 'Ajuste com Folga (Deslizante Livre)';
     const folgaMin = (furoEI - eixoES);
     const folgaMax = (furoES - eixoEI);
     folgaOuInterf = `Folga Mínima: <b>+${folgaMin} μm</b> (+${(folgaMin/1000).toFixed(3)} mm)<br>Folga Máxima: <b>+${folgaMax} μm</b> (+${(folgaMax/1000).toFixed(3)} mm)`;
-    recomendacao = 'Permite rotação ou deslizamento com filme de óleo abundante. Montagem e desmontagem manual sem ferramentas.';
+    recomendacao = 'Ajuste com folga: permite rotação ou deslizamento com lubrificação.';
   } else if (classe === 'H7_h6') {
-    // h6: es = 0, ei = -it6
     eixoES = 0;
     eixoEI = -it6;
     tipoAjuste = 'Ajuste Justo (Deslizante com Precisão)';
     const folgaMin = (furoEI - eixoES);
     const folgaMax = (furoES - eixoEI);
     folgaOuInterf = `Folga Mínima: <b>${folgaMin} μm</b> (0,000 mm)<br>Folga Máxima: <b>+${folgaMax} μm</b> (+${(folgaMax/1000).toFixed(3)} mm)`;
-    recomendacao = 'Guias precisas, acoplamentos de encaixe e anéis de retenção. Não tem folga perceptível com a mão.';
+    recomendacao = 'Ajuste de guia com folga mínima nula; indicado para encaixes de precisão.';
   } else if (classe === 'H7_k6') {
-    // k6: leve interferência / ajuste incerto
-    const ei = Math.round(1 + Math.pow(D, 0.2));
-    const es = ei + it6;
-    eixoEI = ei;
-    eixoES = es;
-    tipoAjuste = 'Ajuste Incerto / Leve Interferência (Rolamentos Padrão)';
+    eixoEI = DESV.k[idx];
+    eixoES = eixoEI + it6;
+    tipoAjuste = 'Ajuste Incerto / Leve Interferência';
     const interfMax = (eixoES - furoEI);
     const folgaMax = (furoES - eixoEI);
     folgaOuInterf = `Interferência Máxima: <b>+${interfMax} μm</b> (+${(interfMax/1000).toFixed(3)} mm)<br>Folga Máxima Residual: <b>+${folgaMax} μm</b> (+${(folgaMax/1000).toFixed(3)} mm)`;
-    recomendacao = 'Padrão da indústria para <b>rolamentos montados em eixos de máquinas</b> com carga normal. Montar com aquecedor indutivo a 110°C.';
+    recomendacao = 'Ajuste incerto (pode resultar em folga ou interferência leve). A tolerância do eixo para rolamento deve seguir o catálogo do fabricante do rolamento.';
   } else if (classe === 'H7_m6') {
-    // m6: interferência média
-    const ei = Math.round(it7 - it6 + 4);
-    const es = ei + it6;
-    eixoEI = ei;
-    eixoES = es;
-    tipoAjuste = 'Ajuste com Interferência Média (Cargas Pesadas e Choque)';
+    eixoEI = DESV.m[idx];
+    eixoES = eixoEI + it6;
+    tipoAjuste = 'Ajuste com Interferência Média';
     const interfMin = (eixoEI - furoES);
     const interfMax = (eixoES - furoEI);
-    folgaOuInterf = `Interferência Mínima: <b>+${interfMin} μm</b> (+${(interfMin/1000).toFixed(3)} mm)<br>Interferência Máxima: <b>+${interfMax} μm</b> (+${(interfMax/1000).toFixed(3)} mm)`;
-    recomendacao = 'Rolamentos sob carga pesada e engrenagens de redutores. Requer prensa hidráulica ou aquecimento a quente.';
+    const tipoMin = interfMin >= 0 ? `Interferência Mínima: <b>+${interfMin} μm</b>` : `Folga Máxima: <b>+${-interfMin} μm</b>`;
+    folgaOuInterf = `${tipoMin} (${(Math.abs(interfMin)/1000).toFixed(3)} mm)<br>Interferência Máxima: <b>+${interfMax} μm</b> (+${(interfMax/1000).toFixed(3)} mm)`;
+    recomendacao = 'Ajuste com interferência média; a montagem exige prensa ou aquecimento da peça.';
   } else if (classe === 'H7_p6') {
-    // p6: interferência permanente / prensada
-    const ei = Math.round(it7 + 6);
-    const es = ei + it6;
-    eixoEI = ei;
-    eixoES = es;
-    tipoAjuste = 'Ajuste Prensado com Interferência Permanente';
+    eixoEI = DESV.p[idx];
+    eixoES = eixoEI + it6;
+    tipoAjuste = 'Ajuste Prensado com Interferência';
     const interfMin = (eixoEI - furoES);
     const interfMax = (eixoES - furoEI);
-    folgaOuInterf = `Interferência Mínima: <b>+${interfMin} μm</b> (+${(interfMin/1000).toFixed(3)} mm)<br>Interferência Máxima: <b>+${interfMax} μm</b> (+${(interfMax/1000).toFixed(3)} mm)`;
-    recomendacao = 'Montagem definitiva prensada para transmissão de torque sem chaveta ou buchas rígidas. Desmontagem exige prensa pesada.';
+    const tipoMin = interfMin >= 0 ? `Interferência Mínima: <b>+${interfMin} μm</b>` : `Folga Máxima: <b>+${-interfMin} μm</b>`;
+    folgaOuInterf = `${tipoMin} (${(Math.abs(interfMin)/1000).toFixed(3)} mm)<br>Interferência Máxima: <b>+${interfMax} μm</b> (+${(interfMax/1000).toFixed(3)} mm)`;
+    recomendacao = 'Ajuste prensado; a desmontagem exige prensa. Confirme o ajuste no projeto antes de usinar.';
   }
+  recomendacao += ' Valores das tabelas ISO 286-1/-2; confira na norma ou no desenho antes de usar em projeto ou usinagem.';
 
   const furoMin = D + (furoEI / 1000);
   const furoMax = D + (furoES / 1000);
@@ -30179,7 +30296,7 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
   </div>
 
-<script src="assets/modelos3d.js?v=5.3"></script>
+<script src="assets/modelos3d.js?v=5.4"></script>
 <script>
 function m41FiltrarModulos(q) {
   q = (q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
