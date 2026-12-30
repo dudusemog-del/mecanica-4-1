@@ -12474,7 +12474,7 @@ async function sintetizarPranchaTecnicaNormativa(imgFonte, tag, equip, resp, est
       // Texto da Cota L
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`L = ${Math.round(dw * 1.8)} mm (±0.05)`, dx + dw / 2, cotaTopY - 4);
+      ctx.fillText('L (medir em campo)', dx + dw / 2, cotaTopY - 4);
 
       // Cota Lateral Esquerda (Altura Total do Equipamento)
       const cotaLeftX = dx - 18;
@@ -12498,7 +12498,7 @@ async function sintetizarPranchaTecnicaNormativa(imgFonte, tag, equip, resp, est
       ctx.rotate(-Math.PI / 2);
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`H = ${Math.round(dh * 1.8)} mm`, 0, 0);
+      ctx.fillText('H (medir em campo)', 0, 0);
       ctx.restore();
 
       // Linhas de Centro de Simetria (Traço-Ponto)
@@ -12574,7 +12574,7 @@ async function sintetizarPranchaTecnicaNormativa(imgFonte, tag, equip, resp, est
   // Título da Prancha
   ctx.fillStyle = isBlueprint ? '#38bdf8' : '#003366';
   ctx.font = 'bold 11.5px Arial';
-  const tituloCarimbo = '🍌 NANO BANANA 2 • CAD MECÂNICA 4.0';
+  const tituloCarimbo = 'ESQUEMA ILUSTRATIVO • MECÂNICA 4.0 (SEM COTAS REAIS)';
   ctx.fillText(tituloCarimbo, stampX + 10, stampY + 14);
 
   ctx.font = '8.5px monospace';
@@ -13078,7 +13078,7 @@ function desenharMotorVentilador3D(ctx) {
   ctx.stroke();
   ctx.font = 'bold 10px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('COMPRIMENTO TOTAL: ~620 mm', 3, 102);
+  ctx.fillText('COMPRIMENTO TOTAL (medir)', 3, 102);
 
   ctx.beginPath();
   ctx.moveTo(135, -raioPa);
@@ -13089,7 +13089,7 @@ function desenharMotorVentilador3D(ctx) {
   ctx.save();
   ctx.translate(148, 0);
   ctx.rotate(Math.PI / 2);
-  ctx.fillText('HÉLICE: ~Ø 450 mm', 0, 0);
+  ctx.fillText('HÉLICE (Ø a medir)', 0, 0);
   ctx.restore();
 
   function desenharBalao3D(bx, by, num, tx, ty) {
@@ -13184,7 +13184,7 @@ function desenharFiltroCilindrico3D(ctx) {
   ctx.moveTo(60, 75); ctx.lineTo(70, 75);
   ctx.stroke();
   ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('263 mm', 72, 0);
+  ctx.fillText('ALTURA', 72, 0);
   
   // Cota de diâmetro (Ø 70 mm)
   ctx.beginPath();
@@ -13192,7 +13192,7 @@ function desenharFiltroCilindrico3D(ctx) {
   ctx.moveTo(-40, 90); ctx.lineTo(-40, 100);
   ctx.moveTo(40, 90); ctx.lineTo(40, 100);
   ctx.stroke();
-  ctx.fillText('Ø 70 mm', -20, 112);
+  ctx.fillText('DIÂMETRO', -20, 112);
 }
 
 function desenharValvulaGaveta3D(ctx) {
@@ -13251,7 +13251,7 @@ function desenharValvulaGaveta3D(ctx) {
   ctx.fillStyle = '#facc15';
   ctx.strokeStyle = '#facc15';
   ctx.font = 'bold 10px sans-serif';
-  ctx.fillText('API 600 • DN 150 (6")', -50, 85);
+  ctx.fillText('VÁLVULA GAVETA • DN conforme placa', -50, 85);
   ctx.fillText('Classe 300#', 15, 85);
 }
 
@@ -13325,7 +13325,7 @@ function desenharValvulaEsfera3D(ctx) {
   
   ctx.fillStyle = '#facc15';
   ctx.font = 'bold 10px sans-serif';
-  ctx.fillText('API 6D • Passagem Plena 1/4 Volta', -70, 85);
+  ctx.fillText('VÁLVULA ESFERA • 1/4 de volta', -70, 85);
 }
 
 function desenharValvulaBorboleta3D(ctx) {
@@ -13351,7 +13351,7 @@ function desenharValvulaBorboleta3D(ctx) {
   
   ctx.fillStyle = '#facc15';
   ctx.font = 'bold 10px sans-serif';
-  ctx.fillText('API 609 • Tipo Wafer • Disco CF8M', -70, 85);
+  ctx.fillText('VÁLVULA BORBOLETA', -70, 85);
 }
 
 function desenharValvulaRetencao3D(ctx) {
@@ -13379,7 +13379,7 @@ function desenharValvulaRetencao3D(ctx) {
   ctx.fillRect(76, -20, 16, 75); ctx.strokeRect(76, -20, 16, 75);
   
   ctx.fillStyle = '#facc15'; ctx.font = 'bold 10px sans-serif';
-  ctx.fillText('API 594 • Swing Check Anti-Golpe', -65, 75);
+  ctx.fillText('VÁLVULA DE RETENÇÃO', -65, 75);
 }
 
 function desenharValvulaPSV3D(ctx) {
@@ -13445,7 +13445,7 @@ function desenharBombaCentrifuga3D(ctx) {
   ctx.fillRect(-60, 62, 170, 16); ctx.strokeRect(-60, 62, 170, 16);
   
   ctx.fillStyle = '#facc15'; ctx.font = 'bold 10px sans-serif';
-  ctx.fillText('API 610 (OH2) • Selo Cartucho Plan 11', -60, 95);
+  ctx.fillText('BOMBA CENTRÍFUGA', -60, 95);
 }
 
 function desenharBombaEngrenagens3D(ctx) {
@@ -13473,7 +13473,7 @@ function desenharBombaEngrenagens3D(ctx) {
   }
   
   ctx.fillStyle = '#facc15'; ctx.font = 'bold 10px sans-serif';
-  ctx.fillText('API 676 • Deslocamento Positivo', -60, 60);
+  ctx.fillText('BOMBA DE DESLOCAMENTO POSITIVO', -60, 60);
 }
 
 function desenharMotorEletrico3D(ctx) {
@@ -18638,56 +18638,21 @@ Responda EXCLUSIVAMENTE um objeto JSON válido no seguinte formato:
     }
   }
 
-  // 2.2 Fallback: Motor de Visão Local Integrado (Análise Heurística Especializada 0ms lag)
+  // 2.2 Sem IA disponível: NÃO inventa nada. Usa somente o que o usuário já informou.
   if (!analiseEstruturada) {
-    const nomeArq = (estadoFotosRelatorio?.slot1?.nome || '').toLowerCase();
-    const tagAtual = (document.getElementById('rel_tag')?.value || 'TAG-01').toUpperCase();
-    const descAtual = (document.getElementById('rel_servico_realizado')?.value || '').toLowerCase();
-    const ctxTotal = nomeArq + ' ' + tagAtual + ' ' + descAtual;
-
-    if (ctxTotal.includes('bomba') || ctxTotal.includes('centrifug') || ctxTotal.includes('bc') || ctxTotal.includes('p-')) {
-      analiseEstruturada = {
-        equipamento: 'Bomba Centrífuga API 610 (OH2) - Back-Pull-Out',
-        tag: tagAtual.startsWith('TAG') ? 'BC-101' : tagAtual,
-        fabricante: 'KSB / Flowserve',
-        geometria_aletas: 'Carcaça espiral voluta com voluta dupla fundida',
-        geometria_eixo: 'Eixo de aço inox AISI 420 com luva protetora e chaveta DIN 6885',
-        tipo_montagem: 'Montagem em base metálica com chumbadores M24',
-        caixa_ligacao: 'Caixa de selagem para selo mecânico balanceado',
-        anomalias: 'Leve resíduo de produto próximo à sobreposta do selo mecânico',
-        servico: 'Desmontagem, substituição do selo mecânico cartucho e alinhamento a laser'
-      };
-    } else if (ctxTotal.includes('rolamento') || ctxTotal.includes('mancal') || ctxTotal.includes('redutor')) {
-      analiseEstruturada = {
-        equipamento: 'Mancal Bipartido de Rolamento Autocompensador de Rolos',
-        tag: tagAtual.startsWith('TAG') ? 'MC-04' : tagAtual,
-        fabricante: 'SKF / Timken',
-        geometria_aletas: 'Carcaça bipartida em ferro fundido nodular com graxeira tipo botão',
-        geometria_eixo: 'Assento de eixo retificado com tolerância m5 e anéis de fixação',
-        tipo_montagem: 'Fixação por 2 parafusos de ancoragem classe 8.8',
-        caixa_ligacao: 'Vedação por labirinto Taconite para ambiente severo',
-        anomalias: 'Sinais de aquecimento e oxidação superficial na face lateral',
-        servico: 'Troca de rolamento, ajuste de folga radial interna e engraxamento sintético'
-      };
-    } else {
-      analiseEstruturada = {
-        equipamento: 'Motor de Indução Trifásico WEG W22 com Carcaça Aletada',
-        tag: tagAtual,
-        fabricante: 'WEG',
-        geometria_aletas: 'Carcaça 225S/M em ferro fundido cinzento com aletas longitudinais de dissipação',
-        geometria_eixo: 'Eixo cilíndrico temperado Ø 48 k6 com chaveta DIN 6885 e tampa deflectora',
-        tipo_montagem: 'Fixação B3D por pés fundidos com furos padronizados',
-        caixa_ligacao: 'Caixa de ligação em ferro fundido posicionada no topo IP55',
-        anomalias: 'Oxidação superficial na tampa deflectora e vibração operacional residual',
-        servico: 'Revisão mecânica geral, substituição dos rolamentos dianteiro/traseiro e alinhamento'
-      };
-    }
+    const tagUser = (document.getElementById('rel_tag')?.value || '').trim().toUpperCase();
+    const equipUser = (document.getElementById('rel_equip')?.value || '').trim();
+    analiseEstruturada = {
+      equipamento: equipUser || 'Equipamento fotografado',
+      tag: tagUser || '---',
+      _semIA: true
+    };
   }
 
   // =========================================================================
   // ETAPA 3: ANÁLISE ESTRUTURADA
   // =========================================================================
-  atualizarPassoPipeline(3, `📊 <b>[Passo 3/7 - ANÁLISE ESTRUTURADA]</b> ${analiseEstruturada.equipamento} (${analiseEstruturada.tag}) identificado com sucesso!`);
+  atualizarPassoPipeline(3, `📊 <b>[Passo 3/7 - ANÁLISE ESTRUTURADA]</b> ${analiseEstruturada._semIA ? 'Dados informados pelo usuário (análise por IA indisponível)' : analiseEstruturada.equipamento + ' (' + analiseEstruturada.tag + ') identificado com sucesso!'}`);
 
   // Preenche automaticamente os campos do Relatório Técnico
   const campoEquip = document.getElementById('rel_equip');
@@ -18695,17 +18660,21 @@ Responda EXCLUSIVAMENTE um objeto JSON válido no seguinte formato:
   const campoAnomalia = document.getElementById('rel_anomalia');
   const campoServico = document.getElementById('rel_servico_realizado');
 
-  if (campoEquip && analiseEstruturada.equipamento) campoEquip.value = analiseEstruturada.equipamento;
-  if (campoTag && (!campoTag.value || campoTag.value === 'TAG-01')) campoTag.value = analiseEstruturada.tag;
-  if (campoAnomalia && analiseEstruturada.anomalias) campoAnomalia.value = analiseEstruturada.anomalias;
-  if (campoServico && analiseEstruturada.servico) campoServico.value = analiseEstruturada.servico;
+  // Nunca sobrescreve o que a pessoa digitou: só completa campos vazios e só com dados vindos da IA.
+  const vazio = el => !el || !String(el.value || '').trim();
+  if (!analiseEstruturada._semIA) {
+    if (campoEquip && vazio(campoEquip) && analiseEstruturada.equipamento) campoEquip.value = analiseEstruturada.equipamento;
+    if (campoTag && (vazio(campoTag) || campoTag.value === 'TAG-01') && analiseEstruturada.tag) campoTag.value = analiseEstruturada.tag;
+    if (campoAnomalia && vazio(campoAnomalia) && analiseEstruturada.anomalias) campoAnomalia.value = analiseEstruturada.anomalias;
+    if (campoServico && vazio(campoServico) && analiseEstruturada.servico) campoServico.value = analiseEstruturada.servico;
+  }
 
   // Preenche Componentes, Aplicação e Observações Técnicas da Caixa Lateral
   const campoApl = document.getElementById('rel_aplicacao');
-  if (campoApl && analiseEstruturada.aplicacao) campoApl.value = analiseEstruturada.aplicacao;
+  if (campoApl && vazio(campoApl) && analiseEstruturada.aplicacao) campoApl.value = analiseEstruturada.aplicacao;
   
   const campoObs = document.getElementById('rel_obs_tecnicas');
-  if (campoObs && Array.isArray(analiseEstruturada.obsTecnicas) && analiseEstruturada.obsTecnicas.length > 0) {
+  if (campoObs && vazio(campoObs) && Array.isArray(analiseEstruturada.obsTecnicas) && analiseEstruturada.obsTecnicas.length > 0) {
     campoObs.value = analiseEstruturada.obsTecnicas.map(o => '• ' + o).join('\n');
   }
 
@@ -18809,6 +18778,7 @@ Estilo: desenho técnico CAD, fundo branco, linhas pretas precisas, cinza + lara
 
   // Atualiza Componentes, Aplicação e Observações Técnicas na Folha A4
   if (Array.isArray(analiseEstruturada.componentes) && analiseEstruturada.componentes.length > 0) {
+    window.__m41ComponentesIA = analiseEstruturada.componentes.slice(0, 8).map(cp => String(cp || '').replace(/^\d+[\.\-\)]\s*/, ''));
     analiseEstruturada.componentes.forEach((comp, idx) => {
       document.querySelectorAll(`#r4_comp_${idx + 1}`).forEach(elComp => {
         const elItem = elComp.closest('.r-a4-comp-item');
@@ -18817,16 +18787,7 @@ Estilo: desenho técnico CAD, fundo branco, linhas pretas precisas, cinza + lara
       });
     });
   }
-  if (analiseEstruturada.aplicacao) {
-    document.querySelectorAll('#r4_aplicacao').forEach(elApl => {
-      elApl.innerText = analiseEstruturada.aplicacao;
-    });
-  }
-  if (Array.isArray(analiseEstruturada.obsTecnicas) && analiseEstruturada.obsTecnicas.length > 0) {
-    document.querySelectorAll('#r4_obs_tecnicas').forEach(elObs => {
-      elObs.innerHTML = '<ul>' + analiseEstruturada.obsTecnicas.map(o => `<li>${o.replace(/^[•\-\*]\s*/, '')}</li>`).join('') + '</ul>';
-    });
-  }
+  // Aplicação e observações: vêm dos campos do formulário (preenchidos só se estavam vazios), via atualizarFolhaA4AoVivo.
 
   // Atualiza container de prévia da IA se existir
   const imgPrevia = document.getElementById('img_previa_desenho_ia');
@@ -19710,13 +19671,13 @@ function atualizarDesenhosTecnicosA4(customUrl) {
 
   if (nomeEquip.includes('bomba') || tag.includes('bc') || tag.includes('p-')) {
     tipoCad = 'bomba_centrifuga';
-    params = { diamRotor: 'Ø 210 mm', bocalSuc: 'Ø 125 mm (5")', bocalDesc: 'Ø 80 mm (3")', distMancais: '340 mm' };
+    params = {};
   } else if (nomeEquip.includes('valvula') || nomeEquip.includes('psv') || tag.includes('psv') || tag.includes('v-')) {
     tipoCad = 'valvula';
-    params = { dn: 'DN 150 mm (6")', alt: '520 mm', flg: '285 mm' };
+    params = {};
   } else if (nomeEquip.includes('filtro') || tag.includes('flt') || tag.includes('atemp')) {
     tipoCad = 'filtro_cesto';
-    params = { altura: '263 mm', diametro: 'Ø 70 mm' };
+    params = {};
   } else if (nomeEquip.includes('motor') || nomeEquip.includes('ventil') || nomeEquip.includes('helice')) {
     tipoCad = 'motor_ventilador';
   } else {
@@ -19754,18 +19715,21 @@ function atualizarDesenhosTecnicosA4(customUrl) {
   }
 
   // 4. Preenche Componentes ❶ a ❽
-  v3.componentes.forEach((comp, idx) => {
+  const compReais = Array.isArray(window.__m41ComponentesIA) ? window.__m41ComponentesIA : [];
+  for (let idx = 0; idx < 8; idx++) {
+    const comp = compReais[idx] || '';
+    const semNenhum = compReais.length === 0 && idx === 0;
     document.querySelectorAll(`#r4_comp_${idx + 1}`).forEach(elComp => {
       const elItem = elComp.closest('.r-a4-comp-item');
-      elComp.innerText = comp || '---';
-      if (elItem) elItem.style.display = comp ? 'flex' : 'none';
+      elComp.innerText = comp || (semNenhum ? 'Nenhum componente informado' : '---');
+      if (elItem) elItem.style.display = (comp || semNenhum) ? 'flex' : 'none';
     });
-  });
+  }
 
   // 5. Preenche Aplicação
   document.querySelectorAll('#r4_aplicacao').forEach(elApl => {
     const userApl = document.getElementById('rel_aplicacao')?.value?.trim();
-    elApl.innerText = userApl || v3.aplicacao || '---';
+    elApl.innerText = userApl || '---';
   });
 
   // 6. Preenche Observações Técnicas
@@ -19774,8 +19738,6 @@ function atualizarDesenhosTecnicosA4(customUrl) {
     if (userObsTec) {
       const linhas = userObsTec.split('\n').filter(l => l.trim().length > 0);
       elObsTec.innerHTML = '<ul>' + linhas.map(l => `<li>${l.replace(/^[•\-\*]\s*/, '')}</li>`).join('') + '</ul>';
-    } else if (v3.obsTecnicas && v3.obsTecnicas.length > 0) {
-      elObsTec.innerHTML = '<ul>' + v3.obsTecnicas.map(l => `<li>${l}</li>`).join('') + '</ul>';
     } else {
       elObsTec.innerHTML = '<div style="color:#94a3b8; font-style:italic; font-size:10px; padding:3px 0;">Sem observações técnicas registradas.</div>';
     }
@@ -19788,11 +19750,11 @@ function atualizarDesenhosTecnicosA4(customUrl) {
         if (el && txt) el.innerText = txt;
       });
     };
-    setLbl('r4_foto_principal_lbl', v3.legendasFotos.principal);
-    setLbl('r4_detalhe_1_lbl', v3.legendasFotos.detalhe1);
-    setLbl('r4_detalhe_2_lbl', v3.legendasFotos.detalhe2);
-    setLbl('r4_detalhe_3_lbl', v3.legendasFotos.detalhe3);
-    setLbl('r4_detalhe_4_lbl', v3.legendasFotos.detalhe4);
+    setLbl('r4_foto_principal_lbl', 'FOTO DO EQUIPAMENTO');
+    setLbl('r4_detalhe_1_lbl', 'DETALHE 1');
+    setLbl('r4_detalhe_2_lbl', 'DETALHE 2');
+    setLbl('r4_detalhe_3_lbl', 'DETALHE 3');
+    setLbl('r4_detalhe_4_lbl', 'DETALHE 4');
   }
 }
 
@@ -19943,10 +19905,10 @@ function atualizarFolhaA4AoVivo(customUrl) {
 
   // 8.1 Causa Raiz e Horas Homem (HH)
   const causaRaizVal = (document.getElementById('rel_causa_raiz')?.value || '').trim();
-  setElText('r4_causa_raiz_val', causaRaizVal || 'Análise de integridade mecânica conforme procedimento padrão');
+  setElText('r4_causa_raiz_val', causaRaizVal || '---');
 
   const hhVal = (document.getElementById('rel_horas_homem')?.value || '').trim();
-  setElText('r4_hh_badge', hhVal || '2.5 HH');
+  setElText('r4_hh_badge', hhVal ? (/hh/i.test(hhVal) ? hhVal : hhVal + ' HH') : '---');
 
   // 8.2 Peças Utilizadas
   const pecasTexto = (document.getElementById('rel_pecas_utilizadas')?.value || '').trim();
@@ -20394,6 +20356,7 @@ function alternarAbaRelatorio(aba) {
 }
 
 function limparFormularioRelatorio(confirmar = false) {
+  window.__m41ComponentesIA = [];
   if (confirmar) {
     const temDados = (document.getElementById('rel_tag')?.value || document.getElementById('rel_om')?.value || document.getElementById('rel_servico_realizado')?.value);
     if (temDados && !confirm('Deseja iniciar um Novo Relatório do zero? Todos os campos atuais serão limpos.')) {
@@ -30023,36 +29986,6 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
-
-  <!-- ================= ROBÔ MECÂNICO 4.0 INDUSTRIAL ROBUSTO COM CHAVE COMBINADA & UNIFORME AZUL ESCURO ================= -->
-  <div id="btn-flutuante-robo" title="Robô Mecânico 4.0 IA - Assistente Industrial de Campo (Toque para interagir)" style="display:none;">
-    <button type="button" id="btnRoboAjudaCampo" class="robo-ajuda-btn" onclick="alternarModalRoboFlutuante()" title="Toque para Ajuda Técnica da IA">?</button>
-    <div class="robo-status-tag" id="tagStatusRedeRobo">🟢 IA ONLINE</div>
-    
-    <!-- Robô Humanoide Completo e Robusto com Articulação de Braços e Passadas Reais -->
-    <div class="robo-walker-wrapper rw-parado" id="roboWalkerChar">
-      <!-- Quadro Neutro / Parado / Respiração -->
-      <img src="assets/mecanico_robo_humanoide.png?v=4.4" class="robo-frame robo-frame-idle" alt="Robô Mecânico 4.0 IA">
-
-      <!-- Quadro Passo 1: Perna Direita avança firme em marcha -->
-      <img src="assets/mecanico_robo_passo1.png?v=4.4" class="robo-frame robo-frame-step1" alt="Passo 1">
-
-      <!-- Quadro Passo 2: Perna Esquerda avança e Braço ergue a Chave Combinada 22mm -->
-      <img src="assets/mecanico_robo_passo2.png?v=4.4" class="robo-frame robo-frame-step2" alt="Passo 2">
-
-      <!-- Feixe Laser de Varredura no Visor do Capacete -->
-      <div class="robo-visor-laser-fx"></div>
-
-      <!-- Brilho Especular Dinâmico Passando na Chave Combinada -->
-      <div class="robo-chave-gleam-fx"></div>
-
-      <!-- Propulsor de Plasma sob as Botas (ativo ao flutuar/arrastar) -->
-      <div class="robo-plasma-thruster-fx"></div>
-    </div>
-
-    <!-- Balão de Diálogo Dinâmico do Robô Mecânico -->
-    <div class="robo-balao-cenario" id="balaoFalaRoboCenario">💬 Olá! Toque em mim para conversarmos!</div>
-  </div>
 
   <!-- ================= JANELA FLUTUANTE DO ROBÔ IA (100% FUNCIONAL COM 5 ABAS) ================= -->
   <div id="modal-robo-flutuante-ia" class="robo-modal-overlay" style="display:none;">
