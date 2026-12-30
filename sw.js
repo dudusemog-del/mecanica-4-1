@@ -1,5 +1,5 @@
 // Service Worker - Mecânica 4.0 IA
-const CACHE_NAME = 'mecanica-40-v5.2-cache';
+const CACHE_NAME = 'mecanica-40-v5.3-cache';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -10,7 +10,9 @@ const ASSETS_TO_CACHE = [
   './apple-touch-icon.png',
   './card-inspecao-mecanica.html',
   './assets/oficina_industrial_bg.jpg',
-  './assets/three.min.js'
+  './assets/three.min.js',
+  './assets/pro-theme.css',
+  './assets/modelos3d.js'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,106 @@
+/* Mecânica 4.1 — tema profissional da tela inicial
+   Troca a grade de cards por uma lista técnica compacta. Não altera nenhum módulo. */
+
+#vistaGrid .hero {
+  text-align: left;
+  padding: 8px 2px 14px 2px;
+  background: none;
+  border-bottom: 1px solid #1f3350;
+  margin-bottom: 14px;
+}
+#vistaGrid .hero h2 { font-size: 22px; margin: 0 0 6px 0 !important; text-shadow: none; letter-spacing: -0.2px; }
+#vistaGrid .hero p { margin: 0 !important; max-width: 760px; font-size: 13px !important; color: #94a3b8 !important; }
+
+/* Busca de módulos */
+.m41-search { position: relative; margin: 0 0 14px 0; }
+.m41-search input {
+  width: 100%; padding: 11px 14px 11px 38px; border-radius: 10px;
+  background: #0b1626; border: 1px solid #243b5c; color: #e2e8f0; font-size: 14px;
+}
+.m41-search input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.15); }
+.m41-search::before {
+  content: ""; position: absolute; left: 13px; top: 50%; width: 13px; height: 13px; margin-top: -9px;
+  border: 2px solid #64748b; border-radius: 50%;
+}
+.m41-search::after {
+  content: ""; position: absolute; left: 25px; top: 50%; width: 7px; height: 2px; margin-top: 5px;
+  background: #64748b; transform: rotate(45deg);
+}
+
+/* Banner do Mecânico IA: faixa discreta */
+.m41-banner-ia {
+  background: #0f1b2d !important; border: 1px solid #243b5c !important; border-left: 3px solid #ef4444 !important;
+  border-radius: 10px !important; box-shadow: none !important; padding: 12px 16px !important; margin-bottom: 14px !important;
+}
+.m41-banner-ia h3 { font-size: 14px !important; text-transform: none !important; letter-spacing: 0 !important; color: #e2e8f0 !important; }
+.m41-banner-ia p { font-size: 12.5px !important; color: #94a3b8 !important; }
+.m41-banner-ia .button { padding: 9px 16px !important; font-size: 13px !important; border-radius: 8px !important; box-shadow: none !important; }
+
+/* Lista de módulos */
+#vistaGrid .grid {
+  display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 6px;
+}
+@media (min-width: 900px) { #vistaGrid .grid { grid-template-columns: 1fr 1fr; gap: 10px 14px; } }
+
+#vistaGrid .home-category-header {
+  grid-column: 1 / -1; background: none; border: none; border-bottom: 1px solid #1f3350;
+  border-radius: 0; box-shadow: none; padding: 6px 2px 8px 2px; margin: 16px 0 4px 0;
+}
+#vistaGrid .home-category-title { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; color: #cbd5e1; text-transform: uppercase; }
+#vistaGrid .home-category-icon { display: none; }
+#vistaGrid .home-category-badge { background: none !important; border: none !important; color: #64748b !important; font-size: 10.5px !important; letter-spacing: .6px; padding: 0 !important; }
+
+#vistaGrid .grid > .card, #vistaGrid .grid > .card.card-industrial {
+  display: grid !important; grid-template-columns: 42px minmax(0, 1fr); grid-template-rows: auto auto;
+  column-gap: 14px; row-gap: 0; align-items: center; text-align: left !important;
+  padding: 12px 36px 12px 16px !important; min-height: 0 !important; height: auto !important;
+  background: #0f1b2d !important; border: 1px solid #1f3350 !important; border-radius: 10px !important;
+  box-shadow: none !important; transform: none !important; cursor: pointer; position: relative;
+  transition: background .15s, border-color .15s;
+}
+#vistaGrid .card::before, #vistaGrid .card::after { display: none !important; }
+#vistaGrid .card:hover { background: #13243b !important; border-color: #38bdf8 !important; }
+#vistaGrid .card:active { background: #0b1626 !important; }
+#vistaGrid .card-bolt { display: none !important; }
+#vistaGrid .grid > .card > .icon {
+  grid-column: 1; grid-row: 1 / span 2; width: 42px; height: 42px; margin: 0 !important; font-size: 20px; line-height: 42px; text-align: center;
+  white-space: nowrap; font-size: 18px !important; border-radius: 9px !important; background: #12304f !important; border: 1px solid #1e4a75 !important; box-shadow: none !important; overflow: hidden;
+}
+#vistaGrid .grid > .card > h3 {
+  grid-column: 2; grid-row: 1; text-align: left !important; align-self: end; font-size: 15px; margin: 0 0 2px 0 !important; color: #f1f5f9 !important; font-weight: 700; text-shadow: none; }
+#vistaGrid .grid > .card > p {
+  grid-column: 2; grid-row: 2; text-align: left !important; align-self: start; font-size: 12.5px; margin: 0 !important; color: #94a3b8 !important; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#vistaGrid .grid > .card:not(.card-hero-central-laudos) > .btn-botoeira { display: none !important; }
+#vistaGrid .card::after {
+  content: "›" !important; display: block !important; position: absolute; right: 16px; top: 50%; margin-top: -14px;
+  font-size: 24px; color: #475569; line-height: 28px;
+}
+
+/* Cartão principal: Central de Laudos */
+#vistaGrid .grid > .card.card-hero-central-laudos {
+  grid-column: 1 / -1; display: block !important; padding: 16px 18px; border-left: 3px solid #38bdf8 !important;
+  background: #0f1b2d !important;
+}
+#vistaGrid .grid > .card.card-hero-central-laudos::after { display: none !important; }
+#vistaGrid .card-hero-central-laudos .icon-hero-laudos { font-size: 24px; filter: none; }
+#vistaGrid .card-hero-central-laudos .hero-laudos-title { font-size: 17px !important; color: #f1f5f9 !important; text-shadow: none !important; }
+#vistaGrid .card-hero-central-laudos .hero-laudos-desc { font-size: 12.5px !important; color: #94a3b8 !important; }
+#vistaGrid .card-hero-central-laudos .hero-badge-tag { font-size: 10px !important; letter-spacing: 1px; color: #38bdf8 !important; background: none !important; border: none !important; padding: 0 !important; }
+#vistaGrid .card-hero-central-laudos .btn-botoeira { display: inline-flex !important; box-shadow: none !important; }
+
+/* Cabeçalho mais enxuto */
+header { box-shadow: 0 1px 0 #1f3350 !important; border-bottom: 1px solid #1f3350 !important; background: #0b1626 !important; }
+header h1 { text-shadow: none !important; font-size: 21px !important; }
+header img { box-shadow: none !important; }
+
+/* Painéis de módulo: respiro e consistência */
+.panel .content-block, .panel .calc-box { border-radius: 10px !important; }
+.panel-header h2 { font-size: 22px !important; letter-spacing: -0.2px; }
+
+/* Esconde selos, botões e linhas extras dos cards antigos: ficam só ícone, título e descrição */
+#vistaGrid .grid > .card:not(.card-hero-central-laudos) > *:not(.icon):not(h3):not(p):not(:has(> .icon)) { display: none !important; }
+#vistaGrid .grid > .card:not(.card-hero-central-laudos) > div:has(> .icon) { display: contents !important; }
+#vistaGrid .grid > .card:not(.card-hero-central-laudos) > div:has(> .icon) > *:not(.icon) { display: none !important; }
+#vistaGrid .grid > .card:not(.card-hero-central-laudos) > h3 { display: block; }
+#vistaGrid .grid { align-items: stretch; }
