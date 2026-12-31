@@ -8,6 +8,12 @@
     aviso: 'Modelo esquemático original, sem escala nem dimensões de fabricante. Consulte o manual do equipamento para medidas e tolerâncias.'
   };
 
+  /* cartão do catálogo -> modelo 3D equivalente (só onde o modelo corresponde ao equipamento) */
+  var CATALOGO = {
+    'bombas/centrifuga-radial': 'bomba', 'bombas/multiestagio': 'multiestagio', 'bombas/engrenagens': 'engrenagens', 'bombas/parafusos': 'fusos',
+    'motores/motor-gaiola': 'motor', 'valvulas/gaveta': 'valvula'
+  };
+
   var state = { renderer: null, scene: null, camera: null, root: null, parts: [], key: null,
     explode: 0, spin: false, auto: true, sel: null, yaw: 0.6, pitch: 0.35, dist: 9,
     dragging: false, lx: 0, ly: 0, moved: 0, raf: 0, ready: false, spinners: [] };
@@ -52,59 +58,6 @@
   }
 
   var V = function (x, y, z) { return new THREE.Vector3(x, y, z); };
-
-  /* ---------------- BOMBA CENTRÍFUGA ---------------- */
-  function buildBomba() {
-    var P = [];
-    var base = boxm(7, 0.25, 2.6, 0x3b4a5e);
-    base.position.set(0.4, -1.55, 0);
-    P.push(part('Base (placa de assentamento)', 'Estrutura rígida onde bomba e acionador são fixados. Garante o alinhamento entre eixos; base mole ou trincada causa desalinhamento e vibração.', base, V(0, -1, 0)));
-
-    var casing = new THREE.Group();
-    var body = alongX(cyl(1.25, 0.95, 0x2f6fa8, { opacity: 0.38, double: true }, 56));
-    casing.add(body);
-    var suc = alongX(cyl(0.48, 1.4, 0x2f6fa8, { opacity: 0.5, double: true }));
-    suc.position.set(-1.15, 0, 0);
-    casing.add(suc);
-    var dis = cyl(0.36, 1.2, 0x2f6fa8, { opacity: 0.5, double: true });
-    dis.position.set(0, 1.55, 0);
-    casing.add(dis);
-    var fl1 = alongX(cyl(0.72, 0.14, 0x64748b)); fl1.position.set(-1.85, 0, 0); casing.add(fl1);
-    var fl2 = cyl(0.58, 0.14, 0x64748b); fl2.position.set(0, 2.2, 0); casing.add(fl2);
-    P.push(part('Carcaça (voluta) e bocais', 'Contém o fluido. A voluta tem seção crescente e converte a energia de velocidade em pressão antes da descarga. Sucção na lateral (centro do impelidor) e descarga na parte superior (tangencial).', casing, V(0, 0.35, 0.6)));
-
-    var imp = new THREE.Group();
-    var disc = alongX(cyl(0.95, 0.08, 0xd9a441)); disc.position.x = 0.28; imp.add(disc);
-    var disc2 = alongX(cyl(0.95, 0.08, 0xd9a441)); disc2.position.x = -0.28; imp.add(disc2);
-    var hub = alongX(cyl(0.3, 0.7, 0xd9a441)); imp.add(hub);
-    for (var i = 0; i < 6; i++) {
-      var a = i * Math.PI / 3;
-      var blade = boxm(0.5, 0.7, 0.07, 0xe5b858);
-      blade.position.set(0, 0.62 * Math.cos(a), 0.62 * Math.sin(a));
-      blade.rotation.x = a;
-      imp.add(blade);
-    }
-    P.push(part('Impelidor (rotor)', 'Peça rotativa com pás. Recebe o fluido no centro, acelera-o e o lança para a periferia. Desgaste por erosão ou cavitação reduz vazão e pressão.', imp, V(-0.2, 0.9, 0.9)));
-
-    var shaft = alongX(cyl(0.14, 4.6, 0xb8c1cc, { metal: 0.8, rough: 0.25 }, 24));
-    shaft.position.x = 1.0;
-    P.push(part('Eixo', 'Transmite o torque do acionador ao impelidor. Deve ter pouca flexão e runout baixo; eixo empenado gera vibração 1X.', shaft, V(0, 0, 1.4)));
-
-    var seal = alongX(cyl(0.34, 0.3, 0xc0392b)); seal.position.x = 0.62;
-    P.push(part('Selo mecânico', 'Veda a passagem do eixo pela carcaça. Duas faces planas (uma girante e uma fixa) deslizam sobre um filme de líquido; funcionamento a seco danifica as faces.', seal, V(0.4, 0.7, -1.0)));
-
-    var bear = alongX(cyl(0.55, 1.2, 0x475569)); bear.position.x = 1.65;
-    var fins = new THREE.Group();
-    for (var k = 0; k < 3; k++) { var f = alongX(cyl(0.62, 0.08, 0x475569)); f.position.x = 1.3 + k * 0.35; fins.add(f); }
-    var bearGroup = new THREE.Group(); bearGroup.add(bear); bearGroup.add(fins);
-    P.push(part('Mancal (caixa de rolamentos)', 'Aloja os rolamentos que sustentam o eixo e suportam cargas radial e axial. Lubrificação correta e vedação do mancal definem a vida útil do rolamento.', bearGroup, V(0.4, 0.2, -1.3)));
-
-    var coup = alongX(cyl(0.5, 0.55, 0x22863a)); coup.position.x = 2.95;
-    P.push(part('Acoplamento', 'Liga o eixo da bomba ao eixo do motor. Absorve pequenas diferenças de alinhamento; o alinhamento a laser ou com relógios comparadores é feito nesta junção.', coup, V(0.8, 0.5, 0)));
-    return { parts: P, spin: function (dt) { }, rot: [{ obj: 'Impelidor (rotor)', axis: 'x', speed: 4 }, { obj: 'Eixo', axis: 'x', speed: 4 }],
-      titulo: 'Bomba centrífuga',
-      resumo: 'O motor gira o eixo e o impelidor. O fluido entra pelo centro (sucção), ganha velocidade nas pás e a voluta transforma essa velocidade em pressão na descarga. Se a pressão na entrada do impelidor cai abaixo da pressão de vapor do líquido, surge cavitação (NPSH disponível menor que o requerido).' };
-  }
 
   /* ---------------- MOTOR ELÉTRICO ---------------- */
   function buildMotor() {
@@ -233,7 +186,8 @@
       resumo: 'O pinhão (poucos dentes) aciona a coroa (muitos dentes). A coroa gira mais devagar e entrega mais torque. A relação é i = N2 ÷ N1. Neste modelo ilustrativo o pinhão tem 12 dentes e a coroa 36, apenas para mostrar o conceito.' };
   }
 
-  var BUILDERS = { bomba: buildBomba, motor: buildMotor, valvula: buildValvula, redutor: buildRedutor };
+  /* os modelos de bombas ficam em modelos3d-bombas.js */
+  var BUILDERS = { motor: buildMotor, valvula: buildValvula, redutor: buildRedutor };
 
   function $(id) { return document.getElementById(id); }
 
@@ -261,11 +215,11 @@
     state.root = root; state.parts = def.parts;
     state.scene.add(root);
     // enquadrar
-    var box = new THREE.Box3().setFromObject(root);
-    var c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
-    root.position.sub(c);
-    state.baseDist = Math.max(s.x, s.y, s.z) * 1.9; state.dist = state.baseDist; state.zoomed = false;
-    var vw = { bomba: [0.7, 0.3], motor: [0.7, 0.3], valvula: [0.5, 0.2], redutor: [0.25, 0.15] }[key] || [0.6, 0.3];
+    root.position.set(0, 0, 0);
+    state.explode = 1; posicionar(1); state.quadroAberto = quadro(root);
+    state.explode = 0; posicionar(0); state.quadroFechado = quadro(root);
+    state.zoomed = false;
+    var vw = def.vista || { motor: [0.7, 0.3], valvula: [0.5, 0.2], redutor: [0.25, 0.15] }[key] || [0.6, 0.3];
     state.yaw = vw[0]; state.pitch = vw[1];
     state.explode = 0; var sl = $('m3d_explode'); if (sl) sl.value = 0;
     renderLista(); renderResumo(); applyExplode(); select(null);
@@ -305,8 +259,29 @@
       : '<span style="color:#64748b;">Toque numa peça do desenho ou da lista para ver nome e função.</span>';
   }
 
+  /* centro e distância da câmera para a peça inteira caber na tela */
+  function quadro(root) {
+    root.updateMatrixWorld(true);
+    var box = new THREE.Box3().setFromObject(root);
+    var s = box.getSize(new THREE.Vector3());
+    return { c: box.getCenter(new THREE.Vector3()), d: Math.max(Math.max(s.x, s.y, s.z) * 1.9, s.y * 1.6 + Math.hypot(s.x, s.z) * 0.6) };
+  }
+
   function applyExplode() {
-    var k = state.explode * 1.6;
+    var e = state.explode, f = state.quadroFechado, a = state.quadroAberto;
+    posicionar(e);
+    if (!state.root || !f || !a) return;
+    state.root.position.copy(f.c).lerp(a.c, e).negate();
+    state.baseDist = f.d + (a.d - f.d) * e;
+    ajustarDistancia();
+  }
+
+  function ajustarDistancia() {
+    if (!state.zoomed && state.baseDist && state.camera) state.dist = state.baseDist * (state.camera.aspect < 1.2 ? Math.min(2.4, 1.2 / state.camera.aspect) : 1);
+  }
+
+  function posicionar(e) {
+    var k = e * 1.6;
     state.parts.forEach(function (p) {
       var d = p.userData.dir;
       p.position.set(p.userData.base.x + d.x * k, p.userData.base.y + d.y * k, p.userData.base.z + d.z * k);
@@ -319,7 +294,7 @@
     state.renderer.setSize(w, h, false);
     state.renderer.domElement.style.width = '100%'; state.renderer.domElement.style.height = '100%';
     state.camera.aspect = w / h; state.camera.updateProjectionMatrix();
-    if (!state.zoomed && state.baseDist) state.dist = state.baseDist * (state.camera.aspect < 1.2 ? Math.min(2.4, 1.2 / state.camera.aspect) : 1);
+    ajustarDistancia();
   }
 
   function updateCamera() {
@@ -369,9 +344,7 @@
     holder.appendChild(state.renderer.domElement);
     state.scene = new THREE.Scene();
     state.camera = new THREE.PerspectiveCamera(38, 1.4, 0.1, 100);
-    state.scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    var d1 = new THREE.DirectionalLight(0xffffff, 0.8); d1.position.set(5, 8, 6); state.scene.add(d1);
-    var d2 = new THREE.DirectionalLight(0x88aaff, 0.35); d2.position.set(-6, -3, -5); state.scene.add(d2);
+    luzes(state.scene);
     var grid = new THREE.GridHelper(14, 14, 0x1f3350, 0x14233a); grid.position.y = -2.6; state.scene.add(grid);
     clock = new THREE.Clock();
 
@@ -385,15 +358,62 @@
     });
     cv.addEventListener('pointerup', function (e) { state.dragging = false; if (state.moved < 5) pick(e); });
     cv.addEventListener('pointercancel', function () { state.dragging = false; });
-    cv.addEventListener('wheel', function (e) { e.preventDefault(); state.zoomed = true; state.dist = Math.max(3, Math.min(30, state.dist * (e.deltaY > 0 ? 1.08 : 0.92))); }, { passive: false });
+    cv.addEventListener('wheel', function (e) { e.preventDefault(); state.zoomed = true; state.dist = Math.max(3, Math.min(60, state.dist * (e.deltaY > 0 ? 1.08 : 0.92))); }, { passive: false });
     window.addEventListener('resize', size);
     state.ready = true; return true;
   }
 
+  function luzes(cena) {
+    cena.add(new THREE.AmbientLight(0xffffff, 0.65));
+    var d1 = new THREE.DirectionalLight(0xffffff, 0.8); d1.position.set(5, 8, 6); cena.add(d1);
+    var d2 = new THREE.DirectionalLight(0x88aaff, 0.35); d2.position.set(-6, -3, -5); cena.add(d2);
+  }
+
+  /* Miniaturas: troca o desenho plano do cartão por uma imagem do próprio modelo 3D. Se falhar, o desenho antigo fica. */
+  function miniaturas(painel) {
+    if (!painel || painel.__m3d || typeof THREE === 'undefined') return;
+    var alvos = [];
+    painel.querySelectorAll('.equip-tech-card').forEach(function (card) {
+      var m = /abrirModalEquipamento\('([\w-]+)',\s*'([\w-]+)'/.exec(card.getAttribute('onclick') || '');
+      var k = m && CATALOGO[m[1] + '/' + m[2]], cx = card.querySelector('.equip-tech-img-box');
+      if (k && BUILDERS[k] && cx) alvos.push([k, cx, card]);
+    });
+    if (!alvos.length) return;
+    painel.__m3d = true;
+    var rd;
+    try { rd = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true }); } catch (e) { return; }
+    rd.setSize(560, 360, false); rd.setClearColor(0x0b1626, 1);
+    alvos.forEach(function (a) {
+      try {
+        var cena = new THREE.Scene(), def = BUILDERS[a[0]](), g = new THREE.Group(), vw = def.vista || [0.6, 0.3];
+        luzes(cena); def.parts.forEach(function (p) { g.add(p); }); cena.add(g);
+        var esf = new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
+        var cam = new THREE.PerspectiveCamera(30, 560 / 360, 0.1, 100), d = esf.radius / Math.sin(Math.PI / 12) * 0.86, cp = Math.cos(vw[1]);
+        cam.position.set(d * cp * Math.sin(vw[0]), d * Math.sin(vw[1]), d * cp * Math.cos(vw[0])).add(esf.center); cam.lookAt(esf.center);
+        rd.render(cena, cam);
+        var img = document.createElement('img');
+        img.src = rd.domElement.toDataURL('image/jpeg', 0.9); img.alt = 'Modelo 3D: ' + def.titulo;
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+        var svg = a[1].querySelector('svg'); if (svg) svg.replaceWith(img); else a[1].appendChild(img);
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'button m3d-abrir'; b.textContent = 'Abrir em 3D';
+        b.style.cssText = 'width:100%;margin:8px 0 0 0;padding:9px 8px;font-size:12px;';
+        b.addEventListener('click', function (ev) { ev.stopPropagation(); window.M41_3D.mostrar(a[0]); });
+        a[2].appendChild(b);
+        g.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+      } catch (e) { console.warn('Miniatura 3D ' + a[0] + ':', e); }
+    });
+    rd.dispose(); if (rd.forceContextLoss) rd.forceContextLoss();
+  }
+
   window.M41_3D = {
+    kit: { mat: mat, cyl: cyl, boxm: boxm, alongX: alongX, part: part, V: V },
+    registrar: function (k, fn) { BUILDERS[k] = fn; },
+    miniaturas: miniaturas,
+    mostrar: function (k) { state.key = state.key || k; abrirModulo('modelos3d'); setTimeout(function () { window.M41_3D.carregar(k); }, 120); },
     abrir: function () {
       if (!init()) return;
-      if (!state.key) load('bomba');
+      if (!state.root) load(state.key || 'bomba');
       setTimeout(function () { size(); if (!state.raf) { clock.getDelta(); loop(); } }, 30);
     },
     carregar: function (k) { if (init()) { load(k); size(); if (!state.raf) { clock.getDelta(); loop(); } } },

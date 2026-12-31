@@ -4202,7 +4202,7 @@
   .m4-toast.aviso { border-left-color:#f59e0b; }
 </style>
 
-<link rel="stylesheet" href="assets/pro-theme.css?v=5.6">
+<link rel="stylesheet" href="assets/pro-theme.css?v=5.7">
 </head>
 
 <body>
@@ -11469,6 +11469,9 @@
     </style>
     <div class="m3d-tabs">
       <button type="button" class="m3d-tab on" data-k="bomba" onclick="M41_3D.carregar('bomba')">Bomba centrífuga</button>
+      <button type="button" class="m3d-tab" data-k="multiestagio" onclick="M41_3D.carregar('multiestagio')">Bomba multiestágio</button>
+      <button type="button" class="m3d-tab" data-k="engrenagens" onclick="M41_3D.carregar('engrenagens')">Bomba de engrenagens</button>
+      <button type="button" class="m3d-tab" data-k="fusos" onclick="M41_3D.carregar('fusos')">Bomba de três fusos</button>
       <button type="button" class="m3d-tab" data-k="motor" onclick="M41_3D.carregar('motor')">Motor elétrico</button>
       <button type="button" class="m3d-tab" data-k="valvula" onclick="M41_3D.carregar('valvula')">Válvula gaveta</button>
       <button type="button" class="m3d-tab" data-k="redutor" onclick="M41_3D.carregar('redutor')">Redutor</button>
@@ -21504,6 +21507,12 @@ function abrirModulo(id) {
       }, 50);
     }
 
+    if (id === 'bombas' || id === 'motores' || id === 'valvulas') {
+      setTimeout(() => {
+        try { M41_3D.miniaturas(document.getElementById('painel-' + id)); } catch(e) { console.warn('3D:', e); }
+      }, 60);
+    }
+
     if (id === 'modelos3d') {
       setTimeout(() => {
         try { M41_3D.abrir(); } catch(e) { console.warn('3D:', e); }
@@ -22280,7 +22289,7 @@ function fecharBannerPWA() {
 // Registro do Service Worker para suporte PWA offline
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=5.6').then((reg) => {
+    navigator.serviceWorker.register('sw.js?v=5.7').then((reg) => {
       try { reg.update(); } catch(e) {}
     }).catch((err) => {
       console.warn('Mecânica 4.0 IA: Falha ao registrar Service Worker:', err);
@@ -29445,7 +29454,8 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
   </div>
 
-<script src="assets/modelos3d.js?v=5.6"></script>
+<script src="assets/modelos3d.js?v=5.7"></script>
+<script src="assets/modelos3d-bombas.js?v=5.7"></script>
 <script>
 function m41FiltrarModulos(q) {
   q = (q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
