@@ -104,3 +104,7 @@ header img { box-shadow: none !important; }
 #vistaGrid .grid > .card:not(.card-hero-central-laudos) > div:has(> .icon) > *:not(.icon) { display: none !important; }
 #vistaGrid .grid > .card:not(.card-hero-central-laudos) > h3 { display: block; }
 #vistaGrid .grid { align-items: stretch; }
+
+/* Cartões ocultados pelo app (papel do usuário, filtros) não podem ser reabertos pelo tema */
+#vistaGrid .grid > .card[style*="display:none"],
+#vistaGrid .grid > .card[style*="display: none"] { display: none !important; }

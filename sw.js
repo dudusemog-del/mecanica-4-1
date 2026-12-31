@@ -1,5 +1,5 @@
 // Service Worker - Mecânica 4.0 IA
-const CACHE_NAME = 'mecanica-40-v5.4-cache';
+const CACHE_NAME = 'mecanica-40-v5.6-cache';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -12,7 +12,8 @@ const ASSETS_TO_CACHE = [
   './assets/oficina_industrial_bg.jpg',
   './assets/three.min.js',
   './assets/pro-theme.css',
-  './assets/modelos3d.js'
+  './assets/modelos3d.js',
+  './assets/supabase-js-2.120.0.js'
 ];
 
 self.addEventListener('install', (event) => {
