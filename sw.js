@@ -1,5 +1,5 @@
 // Service Worker - Mecânica 4.0 IA
-const CACHE_NAME = 'mecanica-40-v6.0-cache';
+const CACHE_NAME = 'mecanica-40-v6.1-cache';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

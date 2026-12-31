@@ -4202,7 +4202,7 @@
   .m4-toast.aviso { border-left-color:#f59e0b; }
 </style>
 
-<link rel="stylesheet" href="assets/pro-theme.css?v=6.0">
+<link rel="stylesheet" href="assets/pro-theme.css?v=6.1">
 </head>
 
 <body>
@@ -16099,8 +16099,8 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ===================== CONFIGURAÇÃO SUPABASE & CANAL DE TELEMETRIA ===================== */
-const SUPABASE_URL = 'https://ceztsxlqzbtdfjxjpghl.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_osbE7BMeiqDbAHvNpzlLxA_rk8YTKVm';
+const SUPABASE_URL = 'https://ayzhlleekdanpytbewnx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_bsEvrW5tQDdYXUml43tTaA_NEU_d6Ct';
 const db = (typeof supabase !== 'undefined' && supabase && typeof supabase.createClient === 'function') ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 /* Limpeza de resíduos inseguros de versões antigas (senha em Base64, lista de usuários, telemetria, flags de admin) */
@@ -17330,6 +17330,10 @@ async function fazerCadastro() {
       options: { data: { nome: nome.slice(0, 80) }, emailRedirectTo: location.origin + location.pathname }
     });
     if (error) return msg('Não foi possível criar a conta: ' + error.message, false);
+    // O login é compartilhado com o Tô Passando GPS: o e-mail pode já ter conta
+    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return msg('Este e-mail já tem conta. Toque em Entrar e use a mesma senha do Tô Passando GPS.', false);
+    }
     try { localStorage.setItem('mecanica_nome_' + email.toLowerCase(), nome.slice(0, 80)); } catch (e) {}
     if (data && data.session && data.user) {
       await carregarPapelUsuario();
@@ -22329,7 +22333,7 @@ function fecharBannerPWA() {
 // Registro do Service Worker para suporte PWA offline
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=6.0').then((reg) => {
+    navigator.serviceWorker.register('sw.js?v=6.1').then((reg) => {
       try { reg.update(); } catch(e) {}
     }).catch((err) => {
       console.warn('Mecânica 4.0 IA: Falha ao registrar Service Worker:', err);
@@ -29494,13 +29498,13 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
   </div>
 
-<script src="assets/modelos3d.js?v=6.0"></script>
-<script src="assets/modelos3d-bombas.js?v=6.0"></script>
-<script src="assets/modelos3d-valvulas.js?v=6.0"></script>
-<script src="assets/modelos3d-motores.js?v=6.0"></script>
-<script src="assets/modelos3d-redutores.js?v=6.0"></script>
-<script src="assets/modelos3d-alinhamento.js?v=6.0"></script>
-<script src="assets/modelos3d-chaves.js?v=6.0"></script>
+<script src="assets/modelos3d.js?v=6.1"></script>
+<script src="assets/modelos3d-bombas.js?v=6.1"></script>
+<script src="assets/modelos3d-valvulas.js?v=6.1"></script>
+<script src="assets/modelos3d-motores.js?v=6.1"></script>
+<script src="assets/modelos3d-redutores.js?v=6.1"></script>
+<script src="assets/modelos3d-alinhamento.js?v=6.1"></script>
+<script src="assets/modelos3d-chaves.js?v=6.1"></script>
 <script>
 function m41FiltrarModulos(q) {
   q = (q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
