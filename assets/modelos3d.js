@@ -12,6 +12,7 @@
   var CATALOGO = {
     'bombas/centrifuga-radial': 'bomba', 'bombas/multiestagio': 'multiestagio', 'bombas/engrenagens': 'engrenagens', 'bombas/parafusos': 'fusos',
     'motores/motor-gaiola': 'motor', 'motores/motor-motofreio': 'motofreio', 'motores/motor-exd': 'motorexd', 'motores/motor-media-tensao': 'motormt',
+    'redutores/redutor-helicoidal': 'redutor', 'redutores/redutor-semfim': 'semfim', 'redutores/redutor-planetario': 'planetario', 'redutores/redutor-conico-helicoidal': 'conico',
     'valvulas/gaveta': 'valvula', 'valvulas/globo': 'globo', 'valvulas/esfera': 'esfera',
     'valvulas/borboleta': 'borboleta', 'valvulas/retencao': 'retencao', 'valvulas/psv': 'psv'
   };
@@ -34,8 +35,6 @@
   }
   function boxm(w, h, d, color, opts) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, opts)); }
   function alongX(m) { m.rotation.z = Math.PI / 2; return m; }
-  function alongZ(m) { m.rotation.x = Math.PI / 2; return m; }
-
   /* uma peça = grupo + nome + explicação + direção de explosão */
   function part(name, desc, obj, dir) {
     var g = new THREE.Group();
@@ -44,53 +43,10 @@
     return g;
   }
 
-  function gear(n, r, thick, color) {
-    var g = new THREE.Group();
-    var core = alongZ(cyl(r * 0.88, thick, color));
-    g.add(core);
-    var th = r * 0.24, tw = (2 * Math.PI * r * 0.88) / n * 0.5, rr = r * 0.88 + th / 2 - 0.01;
-    for (var i = 0; i < n; i++) {
-      var a = i * 2 * Math.PI / n;
-      var t = boxm(th, tw, thick, color);
-      t.position.set(rr * Math.cos(a), rr * Math.sin(a), 0);
-      t.rotation.z = a;
-      g.add(t);
-    }
-    return g;
-  }
-
   var V = function (x, y, z) { return new THREE.Vector3(x, y, z); };
 
-  /* ---------------- REDUTOR (1 estágio, engrenagens cilíndricas) ---------------- */
-  function buildRedutor() {
-    var P = [];
-    var N1 = 12, N2 = 36, r1 = 0.5, r2 = 1.5, th = 0.45;
-    var casing = boxm(4.6, 3.6, 1.5, 0x374151, { opacity: 0.25, double: true });
-    P.push(part('Carcaça', 'Contém as engrenagens e o óleo lubrificante, mantém os eixos nos centros corretos e dissipa calor. O nível e a viscosidade (ISO VG) corretos são essenciais.', casing, V(0, -0.8, 0)));
-
-    var pin = gear(N1, r1, th, 0xd9a441); pin.position.set(-1.0, 0, 0);
-    P.push(part('Pinhão (engrenagem motora)', 'Engrenagem menor, ligada ao motor. Tem N1 dentes. A relação de transmissão é i = N2 ÷ N1 (dentes da movida ÷ dentes da motora).', pin, V(-1.0, 0.6, 0.9)));
-
-    var big = gear(N2, r2, th, 0x2f6fa8); big.position.set(1.0, 0, 0); big.rotation.z = Math.PI / N2;
-    P.push(part('Engrenagem movida (coroa)', 'Engrenagem maior, ligada à saída. Tem N2 dentes. Na saída, a rotação diminui na proporção de i e o torque aumenta na mesma proporção (idealmente, descontando as perdas).', big, V(1.0, 0.6, 0.9)));
-
-    var s1 = alongZ(cyl(0.14, 2.6, 0xcfd6df, { metal: 0.85 }, 20)); s1.position.set(-1.0, 0, 0);
-    P.push(part('Eixo de entrada (rápido)', 'Recebe o torque do motor em alta rotação e baixo torque.', s1, V(-1.0, -0.6, 1.0)));
-    var s2 = alongZ(cyl(0.22, 3.0, 0xcfd6df, { metal: 0.85 }, 24)); s2.position.set(1.0, 0, 0);
-    P.push(part('Eixo de saída (lento)', 'Entrega o torque aumentado à máquina acionada em rotação reduzida. Dimensionado para maior torque.', s2, V(1.0, -0.6, 1.0)));
-
-    var bg = new THREE.Group();
-    [[-1.0, 0.6], [-1.0, -0.6], [1.0, 0.6], [1.0, -0.6]].forEach(function (p) {
-      var b = alongZ(cyl(p[0] < 0 ? 0.3 : 0.38, 0.25, 0x111827)); b.position.set(p[0], 0, p[1]); bg.add(b);
-    });
-    P.push(part('Rolamentos', 'Quatro rolamentos apoiam os dois eixos. Ruído cíclico ou limalha no óleo indicam desgaste de rolamentos ou dentes.', bg, V(0, 0, 1.4)));
-    return { parts: P, rot: [{ obj: 'Pinhão (engrenagem motora)', axis: 'z', speed: 3 }, { obj: 'Engrenagem movida (coroa)', axis: 'z', speed: -1 }, { obj: 'Eixo de entrada (rápido)', axis: 'z', speed: 3 }, { obj: 'Eixo de saída (lento)', axis: 'z', speed: -1 }],
-      titulo: 'Redutor de engrenagens (1 estágio)',
-      resumo: 'O pinhão (poucos dentes) aciona a coroa (muitos dentes). A coroa gira mais devagar e entrega mais torque. A relação é i = N2 ÷ N1. Neste modelo ilustrativo o pinhão tem 12 dentes e a coroa 36, apenas para mostrar o conceito.' };
-  }
-
-  /* bombas, válvulas e motores ficam em modelos3d-bombas.js, -valvulas.js e -motores.js */
-  var BUILDERS = { redutor: buildRedutor };
+  /* cada módulo registra os seus modelos: modelos3d-bombas.js, -valvulas.js, -motores.js, -redutores.js, -alinhamento.js e -chaves.js */
+  var BUILDERS = {};
 
   function $(id) { return document.getElementById(id); }
 
@@ -122,7 +78,7 @@
     state.explode = 1; posicionar(1); state.quadroAberto = quadro(root);
     state.explode = 0; posicionar(0); state.quadroFechado = quadro(root);
     state.zoomed = false;
-    var vw = def.vista || { redutor: [0.25, 0.15] }[key] || [0.6, 0.3];
+    var vw = def.vista || [0.6, 0.3];
     state.yaw = vw[0]; state.pitch = vw[1];
     state.explode = 0; var sl = $('m3d_explode'); if (sl) sl.value = 0;
     renderLista(); renderResumo(); applyExplode(); select(null);
@@ -280,7 +236,7 @@
     var alvos = [];
     painel.querySelectorAll('.equip-tech-card').forEach(function (card) {
       var m = /abrirModalEquipamento\('([\w-]+)',\s*'([\w-]+)'/.exec(card.getAttribute('onclick') || '');
-      var k = m && CATALOGO[m[1] + '/' + m[2]], cx = card.querySelector('.equip-tech-img-box');
+      var k = card.getAttribute('data-m3d') || (m && CATALOGO[m[1] + '/' + m[2]]), cx = card.querySelector('.equip-tech-img-box');
       if (k && BUILDERS[k] && cx) alvos.push([k, cx, card]);
     });
     if (!alvos.length) return;

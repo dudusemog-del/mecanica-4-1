@@ -4202,7 +4202,7 @@
   .m4-toast.aviso { border-left-color:#f59e0b; }
 </style>
 
-<link rel="stylesheet" href="assets/pro-theme.css?v=5.9">
+<link rel="stylesheet" href="assets/pro-theme.css?v=6.0">
 </head>
 
 <body>
@@ -9554,6 +9554,28 @@
           </div>
         </div>
 
+        <!-- CONJUNTOS EM 3D (abrem no visualizador de modelos) -->
+        <div class="equip-tech-grid" style="margin-bottom:16px;">
+          <div class="equip-tech-card" data-m3d="estojo" style="cursor:default;">
+            <div class="equip-tech-img-box"></div>
+            <h4>Junta flangeada com estojos</h4>
+            <div class="subnorma">Montagem e aperto em cruz</div>
+            <p>Flanges em corte, junta de vedação, estojos e porcas pesadas.</p>
+          </div>
+          <div class="equip-tech-card" data-m3d="rosca" style="cursor:default;">
+            <div class="equip-tech-img-box"></div>
+            <h4>Rosca em corte</h4>
+            <div class="subnorma">Passo, cristas e pente de rosca</div>
+            <p>Veja como o filete da porca encaixa no parafuso e onde medir o passo.</p>
+          </div>
+          <div class="equip-tech-card" data-m3d="chave" style="cursor:default;">
+            <div class="equip-tech-img-box"></div>
+            <h4>Chaves na porca</h4>
+            <div class="subnorma">Boca, estrela, soquete e torquímetro</div>
+            <p>Como cada chave pega na porca e em que sentido se aperta.</p>
+          </div>
+        </div>
+
         <!-- SELETOR DE ESTOJO EM CAMPO + BADGES DE ESPECIFICAÇÃO -->
         <div style="margin-top:14px; padding-top:12px; border-top:1px solid #1e3a5f; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div style="flex:1; min-width:240px;">
@@ -10686,7 +10708,7 @@
 
       <div class="equip-tech-grid">
         <!-- TIPO 1: DESALINHAMENTO PARALELO -->
-        <div class="equip-tech-card" style="cursor:default;">
+        <div class="equip-tech-card" data-m3d="alinparalelo" style="cursor:default;">
           <div class="equip-tech-img-box">
             <span class="equip-tech-badge" style="background:#0284c7;">Desvio Radial • Offset</span>
             <svg viewBox="0 0 220 140" width="100%" height="100%">
@@ -10717,7 +10739,7 @@
         </div>
 
         <!-- TIPO 2: DESALINHAMENTO ANGULAR -->
-        <div class="equip-tech-card" style="cursor:default;">
+        <div class="equip-tech-card" data-m3d="alinangular" style="cursor:default;">
           <div class="equip-tech-img-box">
             <span class="equip-tech-badge" style="background:#059669;">Desvio Axial • Gap</span>
             <svg viewBox="0 0 220 140" width="100%" height="100%">
@@ -10748,7 +10770,7 @@
         </div>
 
         <!-- TIPO 3: DESALINHAMENTO COMBINADO -->
-        <div class="equip-tech-card" style="cursor:default;">
+        <div class="equip-tech-card" data-m3d="alincombinado" style="cursor:default;">
           <div class="equip-tech-img-box">
             <span class="equip-tech-badge" style="background:#7c3aed;">Realidade de Campo</span>
             <svg viewBox="0 0 220 140" width="100%" height="100%">
@@ -10775,7 +10797,7 @@
         </div>
 
         <!-- TIPO 4: PÉ MANCO -->
-        <div class="equip-tech-card" style="cursor:default;">
+        <div class="equip-tech-card" data-m3d="pemanco" style="cursor:default;">
           <div class="equip-tech-img-box">
             <span class="equip-tech-badge" style="background:#dc2626;">Inimigo Oculto • Soft Foot</span>
             <svg viewBox="0 0 220 140" width="100%" height="100%">
@@ -11482,7 +11504,17 @@
       <button type="button" class="m3d-tab" data-k="borboleta" onclick="M41_3D.carregar('borboleta')">Válvula borboleta</button>
       <button type="button" class="m3d-tab" data-k="retencao" onclick="M41_3D.carregar('retencao')">Válvula de retenção</button>
       <button type="button" class="m3d-tab" data-k="psv" onclick="M41_3D.carregar('psv')">Válvula de segurança</button>
-      <button type="button" class="m3d-tab" data-k="redutor" onclick="M41_3D.carregar('redutor')">Redutor</button>
+      <button type="button" class="m3d-tab" data-k="redutor" onclick="M41_3D.carregar('redutor')">Redutor helicoidal</button>
+      <button type="button" class="m3d-tab" data-k="semfim" onclick="M41_3D.carregar('semfim')">Redutor sem-fim</button>
+      <button type="button" class="m3d-tab" data-k="planetario" onclick="M41_3D.carregar('planetario')">Redutor planetário</button>
+      <button type="button" class="m3d-tab" data-k="conico" onclick="M41_3D.carregar('conico')">Redutor cônico-helicoidal</button>
+      <button type="button" class="m3d-tab" data-k="alinparalelo" onclick="M41_3D.carregar('alinparalelo')">Desalinhamento paralelo</button>
+      <button type="button" class="m3d-tab" data-k="alinangular" onclick="M41_3D.carregar('alinangular')">Desalinhamento angular</button>
+      <button type="button" class="m3d-tab" data-k="alincombinado" onclick="M41_3D.carregar('alincombinado')">Desalinhamento combinado</button>
+      <button type="button" class="m3d-tab" data-k="pemanco" onclick="M41_3D.carregar('pemanco')">Pé manco</button>
+      <button type="button" class="m3d-tab" data-k="estojo" onclick="M41_3D.carregar('estojo')">Junta com estojos</button>
+      <button type="button" class="m3d-tab" data-k="rosca" onclick="M41_3D.carregar('rosca')">Rosca em corte</button>
+      <button type="button" class="m3d-tab" data-k="chave" onclick="M41_3D.carregar('chave')">Chaves na porca</button>
     </div>
     <div class="m3d-wrap">
       <div>
@@ -21515,7 +21547,7 @@ function abrirModulo(id) {
       }, 50);
     }
 
-    if (id === 'bombas' || id === 'motores' || id === 'valvulas') {
+    if (['bombas', 'motores', 'valvulas', 'redutores', 'alinhamento', 'chaves'].includes(id)) {
       setTimeout(() => {
         try { M41_3D.miniaturas(document.getElementById('painel-' + id)); } catch(e) { console.warn('3D:', e); }
       }, 60);
@@ -22297,7 +22329,7 @@ function fecharBannerPWA() {
 // Registro do Service Worker para suporte PWA offline
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=5.9').then((reg) => {
+    navigator.serviceWorker.register('sw.js?v=6.0').then((reg) => {
       try { reg.update(); } catch(e) {}
     }).catch((err) => {
       console.warn('Mecânica 4.0 IA: Falha ao registrar Service Worker:', err);
@@ -29462,10 +29494,13 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
   </div>
 
-<script src="assets/modelos3d.js?v=5.9"></script>
-<script src="assets/modelos3d-bombas.js?v=5.9"></script>
-<script src="assets/modelos3d-valvulas.js?v=5.9"></script>
-<script src="assets/modelos3d-motores.js?v=5.9"></script>
+<script src="assets/modelos3d.js?v=6.0"></script>
+<script src="assets/modelos3d-bombas.js?v=6.0"></script>
+<script src="assets/modelos3d-valvulas.js?v=6.0"></script>
+<script src="assets/modelos3d-motores.js?v=6.0"></script>
+<script src="assets/modelos3d-redutores.js?v=6.0"></script>
+<script src="assets/modelos3d-alinhamento.js?v=6.0"></script>
+<script src="assets/modelos3d-chaves.js?v=6.0"></script>
 <script>
 function m41FiltrarModulos(q) {
   q = (q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
