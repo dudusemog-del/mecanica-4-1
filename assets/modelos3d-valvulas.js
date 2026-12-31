@@ -315,6 +315,9 @@
       resumo: 'A mola mantém o disco fechado. Quando a pressão chega ao valor ajustado, o disco abre rápido, alivia e fecha depois que a pressão cai. É proteção de caldeiras e vasos, sujeita à NR-13. Calibração só em oficina habilitada, com lacre e certificado.' };
   }
 
+  /* ferramentas de meio corte reaproveitadas pelos outros módulos */
+  Object.assign(K, { grupo: grupo, em: em, torno: torno, anel: anel, deitar: deitar, estojos: estojos, fundido: fundido, caixa: caixa, cilX: cilX, uniao: uniao, CORTE: CORTE });
+
   M41_3D.registrar('valvula', gaveta);
   M41_3D.registrar('globo', globo);
   M41_3D.registrar('esfera', esfera);

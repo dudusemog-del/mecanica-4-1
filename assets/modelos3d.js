@@ -11,7 +11,8 @@
   /* cartão do catálogo -> modelo 3D equivalente (só onde o modelo corresponde ao equipamento) */
   var CATALOGO = {
     'bombas/centrifuga-radial': 'bomba', 'bombas/multiestagio': 'multiestagio', 'bombas/engrenagens': 'engrenagens', 'bombas/parafusos': 'fusos',
-    'motores/motor-gaiola': 'motor', 'valvulas/gaveta': 'valvula', 'valvulas/globo': 'globo', 'valvulas/esfera': 'esfera',
+    'motores/motor-gaiola': 'motor', 'motores/motor-motofreio': 'motofreio', 'motores/motor-exd': 'motorexd', 'motores/motor-media-tensao': 'motormt',
+    'valvulas/gaveta': 'valvula', 'valvulas/globo': 'globo', 'valvulas/esfera': 'esfera',
     'valvulas/borboleta': 'borboleta', 'valvulas/retencao': 'retencao', 'valvulas/psv': 'psv'
   };
 
@@ -60,61 +61,6 @@
 
   var V = function (x, y, z) { return new THREE.Vector3(x, y, z); };
 
-  /* ---------------- MOTOR ELÉTRICO ---------------- */
-  function buildMotor() {
-    var P = [];
-    var carc = new THREE.Group();
-    var shell = alongX(cyl(0.95, 2.6, 0x3b5f8a, { opacity: 0.45, double: true }, 56));
-    carc.add(shell);
-    for (var i = 0; i < 16; i++) {
-      var a = i * 2 * Math.PI / 16;
-      var fin = boxm(2.6, 0.12, 0.05, 0x3b5f8a);
-      fin.position.set(0, 1.0 * Math.sin(a), 1.0 * Math.cos(a)); fin.rotation.x = -a + Math.PI / 2;
-      carc.add(fin);
-    }
-    P.push(part('Carcaça com aletas', 'Protege e sustenta o conjunto. As aletas aumentam a área de troca de calor; o ar da ventoinha passa sobre elas para resfriar o motor (resfriamento externo).', carc, V(0, 0.2, 0)));
-
-    var st = new THREE.Group();
-    var ring = alongX(cyl(0.8, 1.9, 0xb87333, { double: true }, 48)); st.add(ring);
-    P.push(part('Estator (enrolamentos)', 'Parte fixa com bobinas de cobre. A corrente trifásica nelas cria o campo magnético girante. Isolamento ruim ou aquecimento excessivo queimam o enrolamento (medir com megôhmetro).', st, V(0, 0.9, 0.9)));
-
-    var rot = alongX(cyl(0.55, 1.9, 0x7a869a, { metal: 0.7 }));
-    P.push(part('Rotor (gaiola)', 'Parte móvel. O campo girante induz corrente nas barras do rotor, que gera torque; o rotor gira um pouco abaixo da velocidade do campo (escorregamento).', rot, V(0, -0.9, -0.8)));
-
-    var shaft = alongX(cyl(0.16, 4.2, 0xcfd6df, { metal: 0.85, rough: 0.2 }, 24)); shaft.position.x = 0.35;
-    P.push(part('Eixo', 'Entrega o torque à carga. Possui rasgo de chaveta na ponta. Os rolamentos apoiam o eixo nas duas extremidades.', shaft, V(0, 0, 1.3)));
-
-    var b1 = alongX(cyl(0.34, 0.35, 0x111827)); b1.position.x = 1.45;
-    var b2 = alongX(cyl(0.34, 0.35, 0x111827)); b2.position.x = -1.35;
-    var bg = new THREE.Group(); bg.add(b1); bg.add(b2);
-    P.push(part('Rolamentos', 'Apoiam o eixo com baixo atrito. Falha de rolamento é causa frequente de ruído, vibração e aquecimento; relubrifique pela quantidade e graxa do fabricante.', bg, V(0, 0.6, -1.2)));
-
-    var fan = new THREE.Group();
-    var hubf = alongX(cyl(0.22, 0.25, 0x1f2937)); fan.add(hubf);
-    for (var j = 0; j < 8; j++) {
-      var ang = j * Math.PI / 4;
-      var bl = boxm(0.12, 0.55, 0.06, 0x1f2937);
-      bl.position.set(0, 0.42 * Math.cos(ang), 0.42 * Math.sin(ang)); bl.rotation.x = ang;
-      fan.add(bl);
-    }
-    fan.position.x = -1.95;
-    P.push(part('Ventoinha', 'Gera o fluxo de ar que resfria a carcaça. Presa ao eixo, gira junto com ele; ventoinha quebrada ou obstruída leva a superaquecimento.', fan, V(-1.2, 0.3, 0)));
-
-    var hood = alongX(cyl(0.9, 0.7, 0x2b3a50, { opacity: 0.6, double: true }));
-    hood.position.x = -2.25;
-    P.push(part('Tampa defletora', 'Cobre a ventoinha, protege contra contato e direciona o ar para as aletas. Mantenha as entradas de ar limpas.', hood, V(-1.5, 0.2, 0)));
-
-    var cx = boxm(0.9, 0.5, 0.8, 0x64748b); cx.position.set(0.1, 1.2, 0);
-    P.push(part('Caixa de ligação', 'Onde os cabos de alimentação são conectados aos terminais. A ligação estrela ou triângulo é feita aqui, conforme a tensão da placa e a rede.', cx, V(0, 1.4, 0)));
-
-    var feet = new THREE.Group();
-    var f1 = boxm(2.2, 0.18, 1.8, 0x3b4a5e); f1.position.set(0, -1.05, 0); feet.add(f1);
-    P.push(part('Pés de fixação', 'Fixam o motor à base. Calço mole (pé manco) deforma a carcaça e prejudica o alinhamento.', feet, V(0, -1, 0)));
-    return { parts: P, rot: [{ obj: 'Rotor (gaiola)', axis: 'x', speed: 5 }, { obj: 'Eixo', axis: 'x', speed: 5 }, { obj: 'Ventoinha', axis: 'x', speed: 5 }],
-      titulo: 'Motor de indução trifásico',
-      resumo: 'A corrente nas três fases do estator cria um campo magnético que gira. Esse campo induz corrente no rotor e produz torque. A placa de identificação informa tensão, corrente, potência, rotação e ligação (estrela ou triângulo).' };
-  }
-
   /* ---------------- REDUTOR (1 estágio, engrenagens cilíndricas) ---------------- */
   function buildRedutor() {
     var P = [];
@@ -143,8 +89,8 @@
       resumo: 'O pinhão (poucos dentes) aciona a coroa (muitos dentes). A coroa gira mais devagar e entrega mais torque. A relação é i = N2 ÷ N1. Neste modelo ilustrativo o pinhão tem 12 dentes e a coroa 36, apenas para mostrar o conceito.' };
   }
 
-  /* bombas em modelos3d-bombas.js e válvulas em modelos3d-valvulas.js */
-  var BUILDERS = { motor: buildMotor, redutor: buildRedutor };
+  /* bombas, válvulas e motores ficam em modelos3d-bombas.js, -valvulas.js e -motores.js */
+  var BUILDERS = { redutor: buildRedutor };
 
   function $(id) { return document.getElementById(id); }
 
@@ -176,7 +122,7 @@
     state.explode = 1; posicionar(1); state.quadroAberto = quadro(root);
     state.explode = 0; posicionar(0); state.quadroFechado = quadro(root);
     state.zoomed = false;
-    var vw = def.vista || { motor: [0.7, 0.3], redutor: [0.25, 0.15] }[key] || [0.6, 0.3];
+    var vw = def.vista || { redutor: [0.25, 0.15] }[key] || [0.6, 0.3];
     state.yaw = vw[0]; state.pitch = vw[1];
     state.explode = 0; var sl = $('m3d_explode'); if (sl) sl.value = 0;
     renderLista(); renderResumo(); applyExplode(); select(null);
