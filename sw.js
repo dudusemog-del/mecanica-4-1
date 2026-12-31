@@ -1,5 +1,5 @@
 // Service Worker - Mecânica 4.0 IA
-const CACHE_NAME = 'mecanica-40-v6.1-cache';
+const CACHE_NAME = 'mecanica-40-v6.2-cache';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const ASSETS_TO_CACHE = [
   './assets/modelos3d-redutores.js',
   './assets/modelos3d-alinhamento.js',
   './assets/modelos3d-chaves.js',
+  './assets/planos.js',
   './assets/supabase-js-2.120.0.js'
 ];
 
