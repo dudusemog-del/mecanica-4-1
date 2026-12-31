@@ -4202,7 +4202,7 @@
   .m4-toast.aviso { border-left-color:#f59e0b; }
 </style>
 
-<link rel="stylesheet" href="assets/pro-theme.css?v=5.7">
+<link rel="stylesheet" href="assets/pro-theme.css?v=5.8">
 </head>
 
 <body>
@@ -11474,6 +11474,11 @@
       <button type="button" class="m3d-tab" data-k="fusos" onclick="M41_3D.carregar('fusos')">Bomba de três fusos</button>
       <button type="button" class="m3d-tab" data-k="motor" onclick="M41_3D.carregar('motor')">Motor elétrico</button>
       <button type="button" class="m3d-tab" data-k="valvula" onclick="M41_3D.carregar('valvula')">Válvula gaveta</button>
+      <button type="button" class="m3d-tab" data-k="globo" onclick="M41_3D.carregar('globo')">Válvula globo</button>
+      <button type="button" class="m3d-tab" data-k="esfera" onclick="M41_3D.carregar('esfera')">Válvula esfera</button>
+      <button type="button" class="m3d-tab" data-k="borboleta" onclick="M41_3D.carregar('borboleta')">Válvula borboleta</button>
+      <button type="button" class="m3d-tab" data-k="retencao" onclick="M41_3D.carregar('retencao')">Válvula de retenção</button>
+      <button type="button" class="m3d-tab" data-k="psv" onclick="M41_3D.carregar('psv')">Válvula de segurança</button>
       <button type="button" class="m3d-tab" data-k="redutor" onclick="M41_3D.carregar('redutor')">Redutor</button>
     </div>
     <div class="m3d-wrap">
@@ -22289,7 +22294,7 @@ function fecharBannerPWA() {
 // Registro do Service Worker para suporte PWA offline
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=5.7').then((reg) => {
+    navigator.serviceWorker.register('sw.js?v=5.8').then((reg) => {
       try { reg.update(); } catch(e) {}
     }).catch((err) => {
       console.warn('Mecânica 4.0 IA: Falha ao registrar Service Worker:', err);
@@ -29454,8 +29459,9 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
   </div>
 
-<script src="assets/modelos3d.js?v=5.7"></script>
-<script src="assets/modelos3d-bombas.js?v=5.7"></script>
+<script src="assets/modelos3d.js?v=5.8"></script>
+<script src="assets/modelos3d-bombas.js?v=5.8"></script>
+<script src="assets/modelos3d-valvulas.js?v=5.8"></script>
 <script>
 function m41FiltrarModulos(q) {
   q = (q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();

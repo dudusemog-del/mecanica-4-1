@@ -11,7 +11,8 @@
   /* cartão do catálogo -> modelo 3D equivalente (só onde o modelo corresponde ao equipamento) */
   var CATALOGO = {
     'bombas/centrifuga-radial': 'bomba', 'bombas/multiestagio': 'multiestagio', 'bombas/engrenagens': 'engrenagens', 'bombas/parafusos': 'fusos',
-    'motores/motor-gaiola': 'motor', 'valvulas/gaveta': 'valvula'
+    'motores/motor-gaiola': 'motor', 'valvulas/gaveta': 'valvula', 'valvulas/globo': 'globo', 'valvulas/esfera': 'esfera',
+    'valvulas/borboleta': 'borboleta', 'valvulas/retencao': 'retencao', 'valvulas/psv': 'psv'
   };
 
   var state = { renderer: null, scene: null, camera: null, root: null, parts: [], key: null,
@@ -114,50 +115,6 @@
       resumo: 'A corrente nas três fases do estator cria um campo magnético que gira. Esse campo induz corrente no rotor e produz torque. A placa de identificação informa tensão, corrente, potência, rotação e ligação (estrela ou triângulo).' };
   }
 
-  /* ---------------- VÁLVULA GAVETA ---------------- */
-  function buildValvula() {
-    var P = [];
-    var corpo = new THREE.Group();
-    var tube = alongX(cyl(0.75, 2.6, 0x4b5563, { opacity: 0.5, double: true }, 48)); corpo.add(tube);
-    var bulge = cyl(1.0, 1.0, 0x4b5563, { opacity: 0.5, double: true }, 48); corpo.add(bulge);
-    P.push(part('Corpo', 'Peça principal que contém o fluido e as sedes. O material (aço carbono, inox etc.) e a classe de pressão devem ser compatíveis com o fluido, a pressão e a temperatura.', corpo, V(0, -0.6, 0)));
-
-    var fl = new THREE.Group();
-    var f1 = alongX(cyl(1.15, 0.22, 0x64748b)); f1.position.x = -1.45;
-    var f2 = alongX(cyl(1.15, 0.22, 0x64748b)); f2.position.x = 1.45;
-    fl.add(f1); fl.add(f2);
-    for (var i = 0; i < 6; i++) {
-      var a = i * Math.PI / 3;
-      var bolt = alongX(cyl(0.07, 0.3, 0x9aa5b4, {}, 10));
-      bolt.position.set(-1.45, 0.92 * Math.cos(a), 0.92 * Math.sin(a)); fl.add(bolt);
-      var bolt2 = bolt.clone(); bolt2.position.x = 1.45; fl.add(bolt2);
-    }
-    P.push(part('Flanges', 'Ligam a válvula à tubulação por parafusos e junta. Classe do flange (ex.: 150, 300) e face devem coincidir com as da linha (ASME B16.5).', fl, V(0, 0, 1.0)));
-
-    var gate = boxm(0.18, 1.3, 1.25, 0xd9a441);
-    gate.position.y = 0.3;
-    P.push(part('Gaveta (cunha)', 'Elemento que desce e veda contra as sedes. Serve para bloqueio total: totalmente aberta ou totalmente fechada. Não use parcialmente aberta para regular vazão, pois vibra e erode.', gate, V(0, 0.3, 0.9)));
-
-    var bonnet = cyl(0.55, 0.9, 0x374151, {}, 40); bonnet.position.y = 1.25;
-    P.push(part('Castelo (bonnet)', 'Tampa superior aparafusada ao corpo. Abriga a haste e a gaxeta e permite acesso ao interior para manutenção.', bonnet, V(0, 0.9, 0)));
-
-    var pack = cyl(0.32, 0.45, 0x22863a, {}, 30); pack.position.y = 1.95;
-    P.push(part('Caixa de gaxeta', 'Contém a gaxeta que veda a haste contra vazamento para o ambiente. O aperto do preme-gaxeta deve ser uniforme; aperto excessivo trava a haste.', pack, V(0, 1.1, 0.7)));
-
-    var stem = cyl(0.1, 3.0, 0xcfd6df, { metal: 0.85, rough: 0.2 }, 18); stem.position.y = 2.1;
-    P.push(part('Haste', 'Liga o volante à gaveta e a movimenta para cima e para baixo (haste ascendente) por rosca. Mantenha a haste limpa e lubrificada.', stem, V(0, 1.2, -0.9)));
-
-    var wheel = new THREE.Group();
-    var rim = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.07, 14, 48), mat(0xc0392b)); rim.rotation.x = Math.PI / 2; wheel.add(rim);
-    for (var s = 0; s < 4; s++) { var sp = boxm(1.6, 0.06, 0.06, 0xc0392b); sp.rotation.y = s * Math.PI / 4; wheel.add(sp); }
-    var hubw = cyl(0.14, 0.2, 0xc0392b); wheel.add(hubw);
-    wheel.position.y = 3.6;
-    P.push(part('Volante', 'Aciona a haste manualmente. O sentido horário fecha (padrão). Em válvulas grandes usa-se atuador elétrico ou pneumático.', wheel, V(0, 1.8, 0)));
-    return { parts: P, rot: [{ obj: 'Volante', axis: 'y', speed: 1.5 }],
-      titulo: 'Válvula gaveta',
-      resumo: 'Ao girar o volante, a haste sobe ou desce e move a gaveta, abrindo ou fechando totalmente a passagem. Tem baixa perda de carga quando aberta e é indicada para bloqueio. Para regular vazão, use válvula globo.' };
-  }
-
   /* ---------------- REDUTOR (1 estágio, engrenagens cilíndricas) ---------------- */
   function buildRedutor() {
     var P = [];
@@ -186,8 +143,8 @@
       resumo: 'O pinhão (poucos dentes) aciona a coroa (muitos dentes). A coroa gira mais devagar e entrega mais torque. A relação é i = N2 ÷ N1. Neste modelo ilustrativo o pinhão tem 12 dentes e a coroa 36, apenas para mostrar o conceito.' };
   }
 
-  /* os modelos de bombas ficam em modelos3d-bombas.js */
-  var BUILDERS = { motor: buildMotor, valvula: buildValvula, redutor: buildRedutor };
+  /* bombas em modelos3d-bombas.js e válvulas em modelos3d-valvulas.js */
+  var BUILDERS = { motor: buildMotor, redutor: buildRedutor };
 
   function $(id) { return document.getElementById(id); }
 
@@ -206,7 +163,7 @@
     clearRoot();
     state.key = key;
     var def = BUILDERS[key]();
-    state.def = def;
+    state.def = def; state.tempo = 0;
     var root = new THREE.Group();
     def.parts.forEach(function (p) {
       p.userData.base.copy(p.position);
@@ -219,7 +176,7 @@
     state.explode = 1; posicionar(1); state.quadroAberto = quadro(root);
     state.explode = 0; posicionar(0); state.quadroFechado = quadro(root);
     state.zoomed = false;
-    var vw = def.vista || { motor: [0.7, 0.3], valvula: [0.5, 0.2], redutor: [0.25, 0.15] }[key] || [0.6, 0.3];
+    var vw = def.vista || { motor: [0.7, 0.3], redutor: [0.25, 0.15] }[key] || [0.6, 0.3];
     state.yaw = vw[0]; state.pitch = vw[1];
     state.explode = 0; var sl = $('m3d_explode'); if (sl) sl.value = 0;
     renderLista(); renderResumo(); applyExplode(); select(null);
@@ -264,7 +221,7 @@
     root.updateMatrixWorld(true);
     var box = new THREE.Box3().setFromObject(root);
     var s = box.getSize(new THREE.Vector3());
-    return { c: box.getCenter(new THREE.Vector3()), d: Math.max(Math.max(s.x, s.y, s.z) * 1.9, s.y * 1.6 + Math.hypot(s.x, s.z) * 0.6) };
+    return { c: box.getCenter(new THREE.Vector3()), d: Math.max(s.y * 1.6 + Math.hypot(s.x, s.z) * 0.5, Math.hypot(s.x, s.z) * 1.65) * (state.def.margem || 1), base: -s.y / 2 - 0.1 };
   }
 
   function applyExplode() {
@@ -273,6 +230,7 @@
     if (!state.root || !f || !a) return;
     state.root.position.copy(f.c).lerp(a.c, e).negate();
     state.baseDist = f.d + (a.d - f.d) * e;
+    if (state.grade) state.grade.position.y = f.base + (a.base - f.base) * e;
     ajustarDistancia();
   }
 
@@ -317,6 +275,7 @@
         });
       });
     }
+    if (state.spin && state.def && state.def.anim) { state.tempo += dt; state.def.anim(state.tempo); }
     updateCamera();
     state.renderer.render(state.scene, state.camera);
   }
@@ -345,7 +304,7 @@
     state.scene = new THREE.Scene();
     state.camera = new THREE.PerspectiveCamera(38, 1.4, 0.1, 100);
     luzes(state.scene);
-    var grid = new THREE.GridHelper(14, 14, 0x1f3350, 0x14233a); grid.position.y = -2.6; state.scene.add(grid);
+    var grid = new THREE.GridHelper(14, 14, 0x1f3350, 0x14233a); state.grade = grid; state.scene.add(grid);
     clock = new THREE.Clock();
 
     var cv = state.renderer.domElement;
